@@ -1,0 +1,1659 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><title>ヤミヨロズ・ダイス（グループ版）</title>
+<style>
+:root{--bg:#191427;--panel:#251d38;--line:#3d3258;--txt:#eee8ff;--dim:#9a8fb8;--gold:#ffd15b}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(circle at 50% 0,#2c2147,#120e1d);color:var(--txt);font-family:"Hiragino Kaku Gothic ProN","Yu Gothic UI","Meiryo",sans-serif;font-size:14px;min-height:100vh}
+button{font-family:inherit;background:#3a2f57;color:var(--txt);border:1px solid #5a4b80;border-radius:8px;padding:6px 14px;cursor:pointer;font-size:13px}
+button:hover:not(:disabled){filter:brightness(1.2)}button:disabled{opacity:.4;cursor:default}
+button.main{background:linear-gradient(#ff6b9a,#c2185b);border-color:#ff9cc0;font-weight:bold}
+.dim{color:var(--dim);font-size:12px}
+.screen{display:none;flex-direction:column;min-height:100vh}
+#title{align-items:center;justify-content:center;gap:18px;padding:30px}
+#title h1{font-size:44px;margin:0;text-shadow:0 0 20px #b06bff}
+.rules{max-width:820px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 22px;line-height:1.8;font-size:13px;max-height:60vh;overflow:auto}
+/* 選択 */
+#select{padding:10px 14px;gap:8px}
+.shead{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+#party{display:flex;gap:6px}
+.slot{width:62px;height:62px;border:2px dashed var(--line);border-radius:10px;display:flex;align-items:center;justify-content:center;position:relative;color:var(--dim);cursor:pointer}
+.slot img,.slot .noimg{width:56px;height:56px;border-radius:8px}
+.slot .ord{position:absolute;top:-6px;left:-6px;background:var(--gold);color:#222;border-radius:50%;width:18px;height:18px;font-size:11px;text-align:center;font-weight:bold}
+.slot .mv{position:absolute;bottom:-8px;left:-4px;padding:0 4px;font-size:9px;border-radius:4px}.slot .mv.r{left:auto;right:-4px}
+#grpbar{display:flex;gap:4px;flex-wrap:wrap}#grpbar button{padding:3px 8px;font-size:12px}#grpbar button.on{background:#7a4fd0}
+.sbody{display:flex;gap:12px;flex:1;min-height:0}
+#grid{flex:1;overflow:auto;max-height:calc(100vh - 170px);display:flex;flex-direction:column;gap:8px}
+.grp{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:6px 10px}
+.gh{display:flex;gap:10px;align-items:center;margin-bottom:4px}.gh b{color:var(--gold);white-space:nowrap}.gh .dim{flex:1}.gh button{padding:2px 8px;font-size:11px;white-space:nowrap}
+.gcells{display:flex;gap:6px;flex-wrap:wrap}
+.cell{width:84px;background:#1d1630;border:2px solid transparent;border-radius:8px;padding:4px;text-align:center;cursor:pointer;position:relative}
+.cell img,.cell .noimg{width:60px;height:60px;border-radius:6px}
+.cell .nm{font-size:11px;font-weight:bold}.cell .dc{font-size:9px;color:var(--dim)}
+.cell.focus{border-color:#8c7aff}.cell.picked{border-color:var(--gold)}
+.cell.picked::after{content:attr(data-slot);position:absolute;top:2px;right:4px;background:var(--gold);color:#222;border-radius:50%;width:16px;height:16px;font-size:10px;font-weight:bold}
+.noimg{display:inline-flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#4a3a70,#2a2040);color:#fff;font-weight:bold;font-size:13px;border-radius:8px}
+#detail{width:470px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px;overflow:auto;max-height:calc(100vh - 170px)}
+.dhead{display:flex;gap:10px}.por{width:120px;height:120px;object-fit:contain;background:#000;border-radius:10px}.noimg.por{font-size:20px}
+.dname{font-size:22px;font-weight:900}
+.pbox{background:#3a2c10;border:1px solid var(--gold);border-radius:8px;padding:6px 10px;margin:8px 0;font-size:13px;line-height:1.5}
+.prov{background:#888;color:#fff;font-size:10px;border-radius:4px;padding:0 4px;margin-left:4px}
+.cards{display:flex;flex-wrap:wrap;gap:6px}
+/* カード */
+.card{width:150px;min-height:200px;background:linear-gradient(#fdfbff,#e9e2f5);color:#222;border-radius:10px;border:3px solid var(--sc);position:relative;display:flex;flex-direction:column;cursor:pointer;padding-bottom:24px;flex:none}
+.card.mini{width:140px;min-height:180px;cursor:default}
+.card .ctop{display:flex;align-items:center;gap:4px;background:var(--sc);color:#fff;padding:2px 4px;border-radius:6px 6px 0 0}
+.card .ci{width:22px;height:22px;border-radius:5px;font-size:9px}.card .cn{font-weight:bold;font-size:12px;flex:1}.card .su{font-size:18px;line-height:1}
+.card .need{font-size:11px;font-weight:bold;color:#7a2a5a;padding:3px 5px;text-align:center;background:#f6e6f0}
+.card .slots{display:flex;gap:3px;justify-content:center;padding:4px;flex-wrap:wrap}
+.ms{width:26px;height:26px;border:2px dashed #b9a8d8;border-radius:6px;display:flex;align-items:center;justify-content:center;font-weight:bold}
+.ms.f{border-style:solid;border-color:#7a4fd0;background:#fff}.ms.coin{background:#f2c14e}.ms.token{background:#7fd4ff}.ms.energy{background:#ffe14a}
+.card .ef{font-size:11.5px;line-height:1.45;padding:2px 6px}
+.card .tags{position:absolute;bottom:3px;left:4px;right:4px;display:flex;gap:2px;flex-wrap:wrap;align-items:center}
+.tg{font-size:9px;border-radius:4px;padding:0 3px;color:#fff}.tg.fr{background:#b03050}.tg.iv{background:#2f8f5b}.tg.dt{background:#6b5530}.tg.gn{background:#5b6bd0}.tg.pv{background:#888}
+.sv{margin-left:auto;font-size:10px;font-weight:bold;color:#7a4fd0}
+.card .act{position:absolute;bottom:20px;left:50%;transform:translateX(-50%);padding:2px 12px;font-size:12px;background:linear-gradient(#ff7fd0,#c71585);border-color:#ffb3e6;z-index:2}
+.card.kept{box-shadow:0 0 10px #ffd15b}
+#hand .card:hover{transform:translateY(-6px)}
+/* バトル */
+#battle{padding:8px 12px;gap:6px}
+#btop{font-size:13px;color:var(--dim)}
+.bmain{display:flex;gap:12px}
+.left{width:310px;display:flex;flex-direction:column;gap:6px}
+.pm{display:flex;gap:6px;background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--oc);border-radius:8px;padding:4px 6px;font-size:12px}
+.pm.off{opacity:.5}.pm .pi{width:40px;height:40px;border-radius:6px;font-size:11px}
+.pps{font-size:10px;color:#e8d8a8;line-height:1.3}
+.ab{padding:1px 6px;font-size:11px;margin-top:2px;background:#7a4fd0}
+#pbox{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px}
+.hpbar{position:relative;height:16px;background:#3a2020;border-radius:8px;overflow:hidden}.hpbar i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(#ff7b7b,#c23030)}.hpbar span{position:relative;display:block;text-align:center;font-size:11px;font-weight:bold;line-height:16px}
+.hpbar.big{height:20px}.hpbar.big span{line-height:20px;font-size:13px}
+.pst{display:flex;gap:6px;flex-wrap:wrap;font-size:12px;margin-top:4px}.pst span{background:#1d1630;border-radius:6px;padding:0 5px}
+.st{background:#1d1630;border-radius:6px;padding:0 4px;font-size:11px}.st small{color:var(--dim);margin-left:1px}
+#log{font-size:11px;color:var(--dim);background:#140f20;border-radius:8px;padding:4px 6px;height:150px;overflow:auto}
+.right{flex:1;display:flex;flex-direction:column;gap:6px}
+#en{display:flex;gap:16px;justify-content:center;min-height:240px}
+.enemy{width:170px;text-align:center;border:2px solid transparent;border-radius:10px;padding:4px;cursor:pointer;transition:transform .15s}
+.enemy.tgt{border-color:#ff6b81}.enemy.dead{opacity:.25}.enemy img{height:140px;object-fit:contain}
+.enemy.hit{animation:sh .25s}@keyframes sh{0%,100%{transform:none}30%{transform:translateX(-6px)}60%{transform:translateX(6px)}}
+.intent{font-size:13px;font-weight:bold;min-height:20px}.enn{font-weight:bold}.sts{display:flex;gap:3px;justify-content:center;flex-wrap:wrap;margin-top:3px}
+#tray{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;background:#140f20;border-radius:12px;padding:8px;min-height:60px}
+.part{width:44px;height:44px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:900;cursor:pointer;position:relative;color:#222;user-select:none}
+.part.die{background:#fff;border:3px solid var(--oc)}.part.die .sz{position:absolute;top:0;left:2px;font-size:8px;color:#6a4fa0}
+.part.die.sub{background:#ffe6f4}.part.die.ivy{background:#cdf3d6}.part.die.dirty{background:#c8b590}.part.die.frag{outline:2px dashed #b03050}
+.part.die.bad{opacity:.35}
+.part.coin{background:#f2c14e;border-radius:50%;font-size:15px}.part.coin.t{background:#9a8a60}
+.part.token{background:#7fd4ff;transform:rotate(45deg);width:34px;height:34px;font-size:12px}
+.part.energy{background:#ffe14a;border-radius:50%;box-shadow:0 0 10px #ffe14a}
+.part.sel{box-shadow:0 0 0 3px #ff6b81,0 0 14px #ff6b81;transform:translateY(-4px)}
+#hand{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;min-height:210px}
+.bot{display:flex;justify-content:center;gap:10px;align-items:center}
+/* オーバーレイ */
+#ov{position:fixed;inset:0;background:#000a;display:none;align-items:center;justify-content:center;z-index:50}
+.ovbox{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 22px;max-width:92vw;max-height:90vh;overflow:auto;text-align:center;display:flex;flex-direction:column;gap:10px;align-items:center}
+.pick{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;max-width:900px}
+.pk{border:3px solid transparent;border-radius:12px;cursor:pointer}.pk.on{border-color:#ff6b81}
+.choiceRow{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.gray{filter:grayscale(1);width:60px;height:60px}
+.float{position:fixed;pointer-events:none;font-weight:900;font-size:18px;text-shadow:0 0 4px #000,0 0 4px #000;animation:fl .9s forwards;z-index:99}
+@keyframes fl{to{transform:translateY(-40px);opacity:0}}
+#tip{position:fixed;display:none;background:#0d0a16;border:1px solid var(--gold);border-radius:8px;padding:6px 10px;font-size:12px;max-width:280px;z-index:100;pointer-events:none;line-height:1.5}
+.exb{display:inline-block;margin-left:3px;padding:0 3px;border-radius:3px;background:#5a4a8c;color:#fff;font-size:9px;vertical-align:middle}
+.part.coin.ivy{box-shadow:0 0 0 2px #4caf50 inset}
+.card.play{box-shadow:0 0 0 2px #7be38a,0 0 12px #7be38a88}
+.card.okp{box-shadow:0 0 0 3px #ffd15b,0 0 16px #ffd15baa;transform:translateY(-4px)}
+.card.nop{opacity:.4}
+.pv{font-size:11px;background:#000a;color:#ffe9a8;border-radius:4px;padding:1px 5px;margin-top:3px;font-weight:bold}
+.tg.tm{background:#a33;color:#fff}
+.dmi{color:#ffd15b}
+#pops{position:fixed;left:12px;bottom:12px;display:flex;flex-direction:column;gap:6px;z-index:50;pointer-events:none;max-width:340px}
+.pop{display:flex;align-items:center;gap:8px;background:#1d1830f0;border:1px solid var(--oc);border-left:5px solid var(--oc);color:#fff;padding:4px 10px 4px 4px;border-radius:8px;font-size:13px;animation:popin .25s ease-out;transition:opacity .3s}
+.pop img,.pop .noimg{width:38px;height:38px;border-radius:6px;font-size:11px;flex:none}
+@keyframes popin{from{transform:translateX(-40px);opacity:0}}
+.pm.flash{animation:pmflash .7s}
+@keyframes pmflash{0%{background:#ffd15b66}100%{background:var(--panel)}}
+</style></head><body>
+<div id="title" class="screen" style="display:flex">
+ <h1>ヤミヨロズ・ダイス</h1><div class="dim">グループ版・連戦モード（試作）</div>
+ <div class="rules">
+ ■ 94人から4人を選びます。<b>グループの4人</b>はお互いの能力が噛み合うように作られています（「この4人で組む」ボタン）。並び順も能力に関係します。<br>
+ ■ 各キャラは♠♥♦♣の4枚のカードを持ち、4人で16枚のデッキになります。毎ターン5枚引き、全員のダイスを振ります。<br>
+ ■ 手元のパーツ（ダイス・コイン・トークン・エナジー）をクリックで選び、カードをクリックして置きます。条件を満たすと発動（「好きな数」のカードは発動ボタン）。置いたパーツはクリックで戻せます。<br>
+ ■ <b>ソウル値（S）</b>：カードの効果量。ソウル＋（10未満なら+1、10以上なら+10%）／＋＋（+2・+20%）／＃（+4・+40%）で強くなります。<br>
+ ■ <b>アタック・ブロック・カウンター・集中</b>は1ターンで消えます。集中＝クリティカル率（100超えで倍率アップ）。カウンター＝受けたダメージの○%を返し、その分受けるダメージが減る。<br>
+ ■ 毒・火傷・弱体・脆弱・裂傷は3ターン続きます。火傷は現在HPの○%を失う。裂傷は自分のダイスの出目が下がる。<br>
+ ■ サブダイス＝このターンだけのダイス。フラジャイル＝使うと破棄。アイヴィ＝ターン終了時に残ると最大HP10%ダメージ（代わりに効果1.3倍）。ダーティ＝ダイスは半分以下の目、カードはソウル半分。エナジー＝どのカードにも追加で置け、合計2倍＆もう一度使える。<br>
+ ■ バトル中の変化はバトル終了で元に戻ります。勝つと報酬を1つ選んで次の戦いへ。5戦ごとにボス。何戦勝てるか挑戦！<br>
+ ■ カードの「仮」は、シートで空欄・数値なしだったものを仮に埋めた部分です。
+ </div>
+ <button class="main" onclick="toSelect()">パーティを選ぶ</button>
+</div>
+<div id="select" class="screen">
+ <div class="shead"><b style="font-size:18px">4人を選ぶ</b><div id="party"></div><div id="pstat" style="font-size:13px"></div>
+ <button onclick="picks=[];renderSelect()">クリア</button><button id="goBtn" class="main" onclick="startGame()">出発</button></div>
+ <div id="grpbar"></div>
+ <div class="sbody"><div id="grid"></div><div id="detail"></div></div>
+</div>
+<div id="battle" class="screen">
+ <div id="btop"></div>
+ <div class="bmain">
+  <div class="left"><div id="pmem" style="display:flex;flex-direction:column;gap:4px"></div><div id="pbox"></div><div id="log"></div></div>
+  <div class="right"><div id="en"></div><div class="dim" style="text-align:center">パーツを選んでからカードをクリック（敵をクリックで対象変更）</div><div id="tray"></div><div id="hand"></div>
+   <div class="bot"><button id="endBtn" class="main" onclick="endTurn()">ターン終了</button><button id="quitBtn" onclick="quitBattle()" style="opacity:.75">中断して選択画面へ</button></div></div>
+ </div>
+</div>
+<div id="ov"></div><div id="tip"></div><div id="pops"></div>
+<script>
+const IMG={"ヒナツ": "0101_hinatsu", "ノゾミ": "0102_nozomi", "ユナリア": "0103_yunaria", "ツムギ": "0201_tsumugi", "ミラカワ": "0202_mirakawa", "スバルコ": "0203_subaruko", "ヒバシラ": "0204_hibashira", "トオオモ": "0301_toomo", "ヨダカミ": "0302_yodakami", "シェモス": "0303_shemosu", "スズリナ": "0401_suzurina", "ナダツミ": "0402_nadatsumi", "かっちゃん": "0403_kacchan", "ハイロリ": "0501_hairori", "ノビシロ": "0502_nobishiro", "デモニカ": "0503_demonika", "キズツル": "0601_kizutsuru", "ソラ": "0602_sora", "チェキリ": "0603_chekiri", "オドリコ": "0701_odoriko", "みりしら": "0702_mirishira", "あかべえ": "0703_akabee", "ツクバネ": "0801_tsukubane", "ウラサキ": "0802_urasaki", "レンコ": "0803_renko", "コスモス": "0804_kosumosu", "ダクレイ": "0901_dakurei", "マトリモチ": "0902_matorimochi", "サンダー": "0903_thunder", "コガラシ": "1001_kogarashi", "チャバシラ": "1002_chabashira", "ぬまたん": "1003_numatan", "シーザー": "1101_caesar", "ヤケイモ": "1102_yakeimo", "ヨモウト": "1103_yomouto", "イヌネル": "1104_inuneru", "ヴィーコ": "1201_viko", "センゴク": "1202_sengoku", "いちわか": "1203_ichiwaka", "アキュー": "1301_akyu", "アズサ": "1302_azusa", "ヨノバル": "1303_yonobaru", "アーシエル": "1304_ashieru", "クロア": "1305_kuroa", "ギナミス": "1306_ginamisu", "テリヤキ": "1307_teriyaki", "メルダム": "1401_merudamu", "ミズギワ": "1402_mizugiwa", "ゼータ": "1403_zeta", "艦長": "1404_kancho", "シャーク": "1501_shark", "ロクセイ": "1502_rokusei", "ブラック": "1503_black", "ミオジャ": "1504_mioja", "ヨミユリ": "1601_yomiyuri", "タキコミ": "1602_takikomi", "ルイカ": "1603_ruika", "ハクさん": "1701_hakusan", "セブン": "1702_seven", "ホウムラ": "1703_houmura", "ウェイブ": "1801_wave", "マイクロ": "1802_micro", "ジュリア": "1803_julia", "サチゼン": "1804_sachizen", "キダリイ": "1901_kidarii", "ねんどる": "1902_nendoru", "ツキミ": "1903_tsukimi", "ミーシャ": "2001_misha", "サヴァト": "2002_savat", "なぐるみ": "2003_nagurumi", "サクマル": "2004_sakumaru", "クソガキ": "2101_kusogaki", "サダメ": "2102_sadame", "エナドリ": "2103_enadori", "モエウタ": "2201_moeuta", "セツナ": "2202_setsuna", "カリン": "2203_karin", "クレハ": "2204_kureha", "ヤスナ": "2205_yasuna", "ドロシー": "2206_drocy", "サクルイ": "2301_sakurui", "ココさん": "2302_kokosan", "サボニワ": "2303_saboniwa", "カチイン": "2304_kachiin", "チナミダ": "2401_chinamida", "ヨイチ": "2402_yoichi", "シグレ": "2403_shigure", "ウザイフ": "2404_uzaifu", "ザコジラ": "2405_zakozira", "べるつむり": "2406_berutsumuri", "ホタルビ": "2501_hotarubi", "シガラミ": "2502_shigarami", "ばたもん": "2503_batamon", "セミイナル": "2504_semiinaru", "キャンディ": "2601_candy", "スージー": "2602_susie", "キルコメ": "2603_kirukome", "グゼキエル": "2604_guzekieru", "カグヤ": "2605_kaguya", "ヒスイ": "2701_hisui", "テンソ": "2702_tenso", "アネノミ": "2703_anenomi", "コダマ": "2704_kodama", "ミモリ": "2705_mimori", "ユカリ": "2801_yukari", "ヤイバラ": "2802_yaibara", "モモ": "2803_momo", "カスカル": "2804_kasukaru", "ひしゃめ": "2901_hishame", "デモシカ": "2902_demoshika", "ヒミコ": "2903_himiko", "ザパンダ": "3001_zapanda", "リクヨウ": "3002_rikuyou", "サクバス": "3003_sakubasu", "バグベア": "3101_bagubea", "クライネ": "3102_kuraine", "デガイナ": "3103_degaina", "オートハラ": "3201_otohara", "マスター": "3202_master", "エリス": "3203_eris", "フラシキ": "3301_furashiki", "ジャノメ": "3302_janome", "ライハカ": "3303_raihaka", "ばけるん": "3401_bakerun", "オミアシ": "3602_omiashi", "アリキラ": "3403_arikira", "マヤ": "3404_maya", "ウミカド": "3501_umikado", "ハギリス": "3502_hagirisu", "シュナ": "3503_shuna", "ヒカリ": "3504_hikari", "ホーミ": "3505_homi", "コイラン": "3601_koiran", "ロウカ": "3603_rouka", "クリーナ": "3701_kuriina", "マジキテル": "3702_majikiteru", "めーもん": "3703_meemon", "ハレイム": "3801_hareimu", "クオン": "3802_kokuon", "ミツハ": "3803_mitsuha", "まらどる": "3804_maradoru", "ニーナ": "3805_niina", "ラピス": "3901_rapis", "ヤガミ": "3902_yagami", "ナミサキス": "3903_namisakisu", "アルハ": "3904_aruha", "エアイレル": "4001_eaireru", "カドーマ": "4002_kadoma", "きゃわい": "4003_kyawai", "カケギク": "4101_kakegiku", "メルニン": "4102_merunin", "ハリイチ": "4103_hariichi", "ジャスカ": "4201_jasuka", "シグラス": "4202_sigurasu", "サイカ": "4203_saika", "ミナモ": "4301_minamo", "イチロク": "4302_ichiroku", "アマテラサレル": "4303_amaterasareru", "ニセギク": "4401_nisegiku", "チンダル": "4402_chindaru", "シボリカ": "4403_shiborika", "マサキ": "4501_masaki", "ニコ": "4502_niko", "モアイ": "4503_moai", "大佐": "4504_taisa", "Z姫": "4601_zettohime", "オニノテ": "4602_oninote", "アガツマ": "4603_agatsuma", "ギノカン": "4701_ginokan", "アイナホ": "4702_ainaho", "リーサル": "4703_risaru"};
+const BOSS_IMG=["5001_yonobaru", "5002_ashieru", "5003_kyua", "5004_tiara", "5005_toramaru", "5007_konomichi", "5008_engine", "5009_witch", "5010_agetomo", "5012_namahage", "5013_sankichi", "5014_zashiki", "5015_juon", "5016_tome", "5018_tiaramother", "5020_sizuru", "5022_shinja", "5023_bijaga", "5024_hibiki", "5099_shadow"];
+const CHARS_ALL=["0101_hinatsu", "0102_nozomi", "0103_yunaria", "0201_tsumugi", "0202_mirakawa", "0203_subaruko", "0204_hibashira", "0301_toomo", "0302_yodakami", "0303_shemosu", "0401_suzurina", "0402_nadatsumi", "0403_kacchan", "0501_hairori", "0502_nobishiro", "0503_demonika", "0601_kizutsuru", "0602_sora", "0603_chekiri", "0701_odoriko", "0702_mirishira", "0703_akabee", "0801_tsukubane", "0802_urasaki", "0803_renko", "0804_kosumosu", "0901_dakurei", "0902_matorimochi", "0903_thunder", "1001_kogarashi", "1002_chabashira", "1003_numatan", "1101_caesar", "1102_yakeimo", "1103_yomouto", "1104_inuneru", "1201_viko", "1202_sengoku", "1203_ichiwaka", "1301_akyu", "1302_azusa", "1303_yonobaru", "1304_ashieru", "1305_kuroa", "1306_ginamisu", "1307_teriyaki", "1401_merudamu", "1402_mizugiwa", "1403_zeta", "1404_kancho", "1501_shark", "1502_rokusei", "1503_black", "1504_mioja", "1601_yomiyuri", "1602_takikomi", "1603_ruika", "1701_hakusan", "1702_seven", "1703_houmura", "1801_wave", "1802_micro", "1803_julia", "1804_sachizen", "1901_kidarii", "1902_nendoru", "1903_tsukimi", "2001_misha", "2002_savat", "2003_nagurumi", "2004_sakumaru", "2101_kusogaki", "2102_sadame", "2103_enadori", "2201_moeuta", "2202_setsuna", "2203_karin", "2204_kureha", "2205_yasuna", "2206_drocy", "2301_sakurui", "2302_kokosan", "2303_saboniwa", "2304_kachiin", "2401_chinamida", "2402_yoichi", "2403_shigure", "2404_uzaifu", "2405_zakozira", "2406_berutsumuri", "2501_hotarubi", "2502_shigarami", "2503_batamon", "2504_semiinaru", "2601_candy", "2602_susie", "2603_kirukome", "2604_guzekieru", "2605_kaguya", "2701_hisui", "2702_tenso", "2703_anenomi", "2704_kodama", "2705_mimori", "2801_yukari", "2802_yaibara", "2803_momo", "2804_kasukaru", "2901_hishame", "2902_demoshika", "2903_himiko", "3001_zapanda", "3002_rikuyou", "3003_sakubasu", "3101_bagubea", "3102_kuraine", "3103_degaina", "3201_otohara", "3202_master", "3203_eris", "3301_furashiki", "3302_janome", "3303_raihaka", "3401_bakerun", "3402_omiashi", "3403_arikira", "3404_maya", "3501_umikado", "3502_hagirisu", "3503_shuna", "3504_hikari", "3505_homi", "3601_koiran", "3602_omiashi", "3603_rouka", "3701_kuriina", "3702_majikiteru", "3703_meemon", "3801_hareimu", "3802_kokuon", "3803_mitsuha", "3804_maradoru", "3805_niina", "3901_rapis", "3902_yagami", "3903_namisakisu", "3904_aruha", "4001_eaireru", "4002_kadoma", "4003_kyawai", "4101_kakegiku", "4102_merunin", "4103_hariichi", "4201_jasuka", "4202_sigurasu", "4203_saika", "4301_minamo", "4302_ichiroku", "4303_amaterasareru", "4401_nisegiku", "4402_chindaru", "4403_shiborika", "4501_masaki", "4502_niko", "4503_moai", "4504_taisa", "4601_zettohime", "4602_oninote", "4603_agatsuma", "4701_ginokan", "4702_ainaho", "4703_risaru"];
+const GROUP_CONCEPT={"陰謀組": "最初に遊べるチームなので癖のあることはしない。サーチやダメージを駆使してこのゲームの肌感覚をつかむ。", "鎮守府組": "コインを使ったギャンブル。コインは裏表しかないが、発動条件に求められる。", "九鬼水軍組": "ダイスが10面だが４つしかダイスがない。ダイスを増やしつつカスカルの技でダメージを稼いでいく。", "銀河連邦組": "ダイスが１４個と多いが３面しかないので、出目の多さにこだわらず、階段やぞろ目でそろえていくスタイル。", "旧財閥組": "最大３面のダイスが４つしかない状態で、３を要求するカードを多用して戦う。ヤスナの♣はめちゃくちゃ強いがこのデッキでは死んでいる。", "妖怪組": "ミオジャのスペードで圧倒的火力を出すために、ハイロリで捨て札操作、トオオモで倍率強化、まらどるで最大値補正を行う。", "監獄組": "使用できない監獄を利用してハレイム♦を増殖させて一気に戦う。破棄することも、クレハで連射することも可能。奇数ダイスも特徴。", "八咫烏組": "ジャノメの効果でアタックとクリティカルを同時に高め合い、ホーミの連続攻撃で刈り取る", "先生組": "手札に残すとダメージを受けるアイヴィカードを利用して有利に立ち回る。", "シスター組": "自分で状態異常になる代わりに強化するシグラスのスキルを活用する。", "八幡組": "トークンを取得して大技を放つシンプルな形式。", "NATS組": "汚れたダイスとカードが半分になっている。洗うか焚書して本来の力を発揮しよう。", "AlbatrOz": "アルハの追加ターンをどうやって発生させるかが胆。ヴィ―コやミモリで出目を操作して１８のダイスを用意していく。", "炭酸組": "エナジーを生成してカードを残していく戦術。フラシキとヒバシラの協力カードを破棄せずに使う。", "盗聴組": "スイでデッキ圧縮をして、ナゾコとコガラシのドロー時効果を何度も発動して相手を殺すデッキ。スズメでドロー加速。", "経営陣": "アーシエルとクロアでソウル強化を大量に行う。", "稟議組": "フラジャイルで破棄ばかりで使用後制約がきついコスモスとオミアシのカードを、いとしでカバーするシンプルな戦法。", "フェス組": "４人入れるとデッキ枚数が３２枚。潤沢なデッキを生かして戦う。狙いたいのがキダリイとモエウタの♠を交互に発動していく処刑コンボ。", "ブレーメン": "ドローとサブダイスによる連撃が持ち味。"};
+
+// ================== 基本ユーティリティ ==================
+const $=id=>document.getElementById(id);
+const rnd=n=>Math.floor(Math.random()*n);
+const pick=a=>a[rnd(a.length)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const R1=x=>Math.max(0,Math.round(x));
+let SPEED=1;const sleep=ms=>ms*SPEED<=0?Promise.resolve():new Promise(r=>setTimeout(r,ms*SPEED));
+const SUITS=['♠','♥','♦','♣'];
+const SUITC={'♠':'#5a6b8c','♥':'#c0394b','♦':'#d9822b','♣':'#2f8f5b'};
+const icon=i=>CH[i].img?`images/${CH[i].img}_icon.png`:'';
+const portrait=i=>CH[i].img?`images/${CH[i].img}_portrait.png`:'';
+function faceHTML(i,cls=''){return CH[i].img?`<img class="${cls}" src="${icon(i)}">`:`<div class="noimg ${cls}">${CH[i].n.slice(0,2)}</div>`}
+
+// ダイス表記の解析 "2d6+1d4+c1" "2d20(アイヴィ＆ダーティ)" "6d10(フラジャイル)"
+function parseDice(spec){
+  const out={dice:[],coins:0};
+  spec.replace(/\s/g,'').split('+').forEach(p=>{
+    let m=p.match(/^c(\d+)(?:\((.*)\))?$/);if(m){out.coins+=+m[1];if((m[2]||'').includes('アイヴィ'))out.coinIvy=(out.coinIvy||0)+(+m[1]);return}
+    m=p.match(/^(\d+)d(\d+)(?:\((.*)\))?$/);if(!m)return;
+    const f=m[3]||'';
+    for(let k=0;k<+m[1];k++)out.dice.push({s:+m[2],ivy:f.includes('アイヴィ'),dirty:f.includes('ダーティ'),fragile:f.includes('フラジャイル'),term:f.includes('ターミネート')});
+  });
+  return out;
+}
+
+// ================== 状態 ==================
+let G=null,B=null,UID=1,PID=1,busy=false;
+// G: {party:[ci], hp, maxhp, stage, soulBonus:{cardKey:mult}}
+// B: バトル状態
+const PS=(ci)=>B&&B.party.includes(ci)&&!B.disabled.includes(ci);   // 固有能力が有効か
+const hasP=n=>{const ci=CH.findIndex(c=>c.n===n);return ci>=0&&PS(ci)};
+const P=()=>B.p;
+
+// ================== カード ==================
+function cardKey(ci,s){return ci+s}
+function mkCard(ci,s,o={}){
+  const d=CH[ci].cards[s];
+  const base=d.S==null?0:d.S;
+  const bonus=(G&&G.soul[cardKey(ci,s)])||0;
+  return {uid:UID++,ci,s,S:applySoulN(base,bonus),fragile:!!d.fragile,ivy:!!d.ivy,dirty:!!d.dirty,keep:false,placed:[],gen:!!o.gen,...o};
+}
+function applySoulN(S,n){for(let k=0;k<n;k++)S=soulStep(S,2);return S}
+function soulStep(S,l){return S<10?S+l:Math.round(S*(1+l/10)*10)/10}
+function def(c){return CH[c.ci].cards[c.s]}
+function effS(c,ds=[]){
+  let S=c.S;
+  if(c.ivy)S*=1.3;
+  if(ds.some(d=>d.ivy))S*=1.3;
+  if(c.dirty)S*=0.5;
+  if(hasP('シグラス')){const n=statusCount(B.p);if(n)S*=(n+1)}
+  if(B&&B.disabled){const k=B.disabled.filter(i=>i===c.ci).length;if(k)S*=Math.pow(1.1,k)}   // ハル・ギナミス
+  return Math.round(S*10)/10;
+}
+function soulUp(c,l,silent){const before=c.S;c.S=soulStep(c.S,l);if(!silent)log(`${cname(c)} ソウル${l===1?'+':l===2?'++':'#'}（${fmt(before)}→${fmt(c.S)}）`)}
+const fmt=x=>Math.round(x*10)/10;
+const cname=c=>CH[c.ci].n+c.s;
+
+// ================== 必要パーツ判定 ==================
+// nd: {n, min,max, die(pred), zoro, stairs, distinct, sumGE,sumLE,sumEQ, coin, coinHeads, coinOpt, token, orCoin, dyn(), ok(), txt}
+function ndCount(nd){const n=nd.dyn?nd.dyn():nd.n;return n!=null?[n,n]:[nd.min||1,nd.max||30]}
+function isDie(p){return p.k==='die'}
+function canPlaceOn(c,p){
+  const nd=def(c).nd;if(!nd)return false;
+  if(p.k==='energy')return !c.placed.some(x=>x.k==='energy');
+  const pl=c.placed.filter(x=>x.k!=='energy');
+  if(p.k==='coin'){const lim=nd.coinMax||nd.coin||(nd.coinOpt?1:0)||(nd.orCoin?1:0);return pl.filter(x=>x.k==='coin').length<lim&&(!nd.orCoin||pl.length<1)}
+  if(p.k==='token'){return pl.filter(x=>x.k==='token').length<(nd.token||0)}
+  if(isDie(p)){
+    if(!dieUsable(p))return false;
+    const [,mx]=ndCount(nd);const nds=pl.filter(isDie).length;
+    if(nd.orCoin&&pl.length>=1)return false;
+    if(nds>=mx)return false;
+    if(nd.die&&!nd.die(p)&&!(hasP('ヨイチ')&&/^\d+のダイス/.test(nd.txt||'')&&(p.v===1||p.v===3)))return false;  // ヨイチ：1か3でも可
+    return true;
+  }
+  return false;
+}
+function dieUsable(d){
+  if(hasP('アーシエル')&&d.v===1)return false;
+  if(hasP('クロア')&&d.v===d.s)return false;
+  return true;
+}
+const SUM=ds=>ds.reduce((a,d)=>a+d.v,0);
+const isZoro=ds=>ds.length>=2&&ds.every(d=>d.v===ds[0].v);
+const isStairs=ds=>{if(ds.length<2)return false;const v=ds.map(d=>d.v).sort((a,b)=>a-b);for(let i=1;i<v.length;i++)if(v[i]!==v[i-1]+1)return false;return true};
+const distinct=ds=>new Set(ds.map(d=>d.v)).size===ds.length;
+function ready(c){
+  const nd=def(c).nd;if(!nd)return false;
+  const pl=c.placed.filter(x=>x.k!=='energy');
+  const ds=pl.filter(isDie),cs=pl.filter(x=>x.k==='coin'),ts=pl.filter(x=>x.k==='token');
+  const [mn,mx]=ndCount(nd);
+  if(nd.orCoin){return pl.length===1}
+  if(ds.length<mn||ds.length>mx)return false;
+  if(nd.coin&&cs.length<nd.coin)return false;
+  if(nd.coinHeads&&!cs.some(x=>x.v===1))return false;
+  if(nd.token&&ts.length<nd.token)return false;
+  if(nd.zoro&&!isZoro(ds))return false;
+  if(nd.stairs&&!isStairs(ds))return false;
+  if(nd.distinct&&!distinct(ds))return false;
+  const s=SUM(ds);
+  if(nd.sumGE!=null&&s<nd.sumGE)return false;
+  if(nd.sumLE!=null&&s>nd.sumLE)return false;
+  if(nd.sumEQ!=null&&s!==nd.sumEQ)return false;
+  if(nd.ok&&!nd.ok(ds,cs,ts))return false;
+  return true;
+}
+function autoFire(c){const nd=def(c).nd;const [mn,mx]=ndCount(nd);return mn===mx&&!nd.manual}
+
+// ================== ログ・演出 ==================
+let PREVIEW=false,POPS=0;const POPC={};
+function log(s){if(!B||PREVIEW)return;if(typeof popFromLog==='function')popFromLog(s);B.logs.unshift(s);B.logs=B.logs.slice(0,14);const el=$('log');if(el)el.innerHTML=B.logs.map(l=>`<div>${l}</div>`).join('')}
+function floatAt(el,txt,col){
+  if(!el||SPEED===0)return;const r=el.getBoundingClientRect();const f=document.createElement('div');
+  f.className='float';f.textContent=txt;f.style.color=col||'#fff';f.style.left=(r.left+r.width/2+rnd(30)-15)+'px';f.style.top=(r.top+r.height/3)+'px';
+  document.body.appendChild(f);setTimeout(()=>f.remove(),900);
+}
+const enEl=i=>document.getElementById('en'+i);
+const pEl=()=>$('pbox');
+
+// ================== 状態異常 ==================
+// st: {poison:{v,t}, burn, weak, vuln, lacer}
+function addSt(o,k,v){if(!v)return;const s=o.st[k];if(s){s.v+=v;s.t=3}else o.st[k]={v,t:3}}
+const stV=(o,k)=>o.st[k]?o.st[k].v:0;
+function statusCount(o){return ['poison','burn','weak','lacer'].filter(k=>stV(o,k)>0).length}
+function tickSt(o){for(const k in o.st){o.st[k].t--;if(o.st[k].t<=0)delete o.st[k]}}
+const ST_NAME={poison:['☠','毒'],burn:['🔥','火傷'],weak:['💧','弱体'],vuln:['💔','脆弱'],lacer:['🩸','裂傷']};
+function stHTML(o){return Object.entries(o.st).map(([k,s])=>`<span class="st" data-tip="${ST_NAME[k][1]}${s.v}（残り${s.t}ターン）">${ST_NAME[k][0]}${fmt(s.v)}<small>${s.t}</small></span>`).join('')}
+
+// ================== ダメージ ==================
+function aliveIdx(){return B.en.map((e,i)=>e.hp>0?i:-1).filter(i=>i>=0)}
+function fixTgt(){if(!B.en[B.tgt]||B.en[B.tgt].hp<=0){const a=aliveIdx();B.tgt=a.length?a[0]:0}}
+function curAtk(){let a=B.p.atk+B.permAtk;if(hasP('ジャノメ'))a+=B.p.crit;return a}
+function curCrit(){let c=B.p.crit;if(hasP('ジャノメ'))c+=B.p.atk+B.permAtk;return c}
+// 敵へのダメージ（1ヒット）
+function hitOne(i,base,o={}){
+  const e=B.en[i];if(!e||e.hp<=0)return 0;
+  let d=base+(o.noAtk?0:curAtk());
+  const cr=curCrit();
+  let critMul=1;
+  if(cr>=100)critMul=2*cr/100;else if(cr>0&&!PREVIEW&&Math.random()*100<cr)critMul=2;
+  d*=critMul;
+  if(critMul>1)onCrit();
+  d*=B.curMult||1;
+  d*=globalDmgMul(e);
+  if(stV(B.p,'weak'))d*=Math.max(0,1-stV(B.p,'weak')/100);
+  if(stV(e,'vuln'))d*=1+stV(e,'vuln')/100;
+  d=R1(d);
+  let through=d;
+  if(!o.pierce&&e.block>0){const ab=Math.min(e.block,d);e.block-=ab;through=d-ab}
+  e.hp-=through;B.dealt+=through;
+  if(B.lifesteal&&through>0)healP(through,true);
+  floatAt(enEl(i),(critMul>1?'会心！':'')+(through>0?'-'+through:'ブロック'),critMul>1?'#ffe14a':'#ff6b6b');
+  const el=PREVIEW?null:enEl(i);if(el){el.classList.remove('hit');void el.offsetWidth;el.classList.add('hit')}
+  if(e.hp<=0){e.hp=0;log(`${e.n}を倒した！`)}
+  return through;
+}
+function globalDmgMul(e){
+  let m=1;
+  if(B.fewMul)m*=B.fewMul;                              // ニーナ
+  if(hasP('エリス')&&Object.keys(e.st).length)m*=1.2;
+  if(hasP('ドラコ')&&stV(e,'poison'))m*=1.3;
+  if(hasP('オドリコ')){const k=B.hand.map(c=>c.ci+c.s);if(k.some((x,i)=>k.indexOf(x)!==i))m*=1.5}
+  if(hasP('まらどる'))m*=(100+150/(B.disc.length+3))/100;
+  if(hasP('カバネ')){const n=B.hand.filter(c=>c.fragile).length+B.tray.filter(d=>d.k==='die'&&d.fragile).length;m*=1+.02*n}
+  return m;
+}
+// 攻撃：base=1ヒットの値
+async function hit(base,o={}){
+  fixTgt();let tot=0;let hits=o.hits||1;
+  if(B.rengeki&&!PREVIEW&&Math.random()<B.rengeki){hits++;log('カスカル：連撃！')}
+  const all=o.all||B.allAoE;
+  for(let h=0;h<hits;h++){
+    if(!aliveIdx().length)break;
+    if(all)aliveIdx().forEach(i=>tot+=hitOne(i,base,o));
+    else{fixTgt();tot+=hitOne(B.tgt,base,o)}
+    renderLite();if(hits>1)await sleep(90);
+  }
+  if(B.yoichi)atk(5);
+  return tot;
+}
+function hitPctMax(p,o={}){ // 最大HPのp%
+  fixTgt();const ts=o.all||B.allAoE?aliveIdx():[B.tgt];
+  ts.forEach(i=>hitOne(i,B.en[i].max*p/100,{noAtk:true,...o}));renderLite();
+}
+function healP(n,silent){n=R1(n);const b=B.p.hp;B.p.hp=Math.min(G.maxhp,B.p.hp+n);const h=B.p.hp-b;if(!silent&&h)floatAt(pEl(),'+'+h,'#5bd18b');if(h)emit('heal',h);return h}
+function hurtP(n,fromEnemy,e){
+  n=R1(n);
+  if(!fromEnemy&&B.ivyUsed&&(hasP('ヤイバラ')||hasP('チナミダ')))n=R1(n*.6);
+  if(fromEnemy&&B.p.counter>0&&e){
+    const back=R1(n*B.p.counter/100);if(back>0){e.hp=Math.max(0,e.hp-back);floatAt(enEl(B.en.indexOf(e)),'反撃-'+back,'#ffd36b')}
+    n=R1(n*Math.max(0,100-B.p.counter)/100);
+  }
+  if(fromEnemy&&B.p.block>0){const ab=Math.min(B.p.block,n);B.p.block-=ab;n-=ab}
+  B.p.hp=Math.max(0,B.p.hp-n);
+  if(B.p.hp<=0&&!fromEnemy&&hasP('チェキリ')&&!B.once.cheki){B.once.cheki=1;B.p.hp=R1(G.maxhp/2);log('チェキリ：HP50%で復活！')}
+  floatAt(pEl(),n>0?'-'+n:'ブロック！',n>0?'#ff6b6b':'#8cc0ff');
+  return n;
+}
+const block=n=>{n=R1(n);B.p.block+=n;floatAt(pEl(),'🛡+'+n,'#8cc0ff');shigure(n)};
+const atk=n=>{n=R1(n);B.p.atk+=n;floatAt(pEl(),'アタック+'+n,'#ff9b6b');shigure(n)};
+function shigure(n){if(n>0&&hasP('シグレ')){B.p.counter+=6;log('シグレ：カウンター+6')}}
+const counter=n=>{n=R1(n);B.p.counter+=n;floatAt(pEl(),'カウンター+'+n,'#ffd36b')};
+const crit=n=>{n=R1(n);B.p.crit+=n;floatAt(pEl(),'集中+'+n,'#ffe14a')};
+function enStatus(k,v,all){fixTgt();const ts=all?aliveIdx():[B.tgt];ts.forEach(i=>{addSt(B.en[i],k,R1(v));floatAt(enEl(i),ST_NAME[k][1]+'+'+R1(v),'#c39bff')})}
+function selfSt(k,v){if(hasP('コダマ')&&(k==='poison'||k==='burn')){} addSt(B.p,k,R1(v));floatAt(pEl(),ST_NAME[k][1]+'+'+R1(v),'#c39bff')}
+const poisonE=(v,all)=>enStatus('poison',v,all);
+const burnE=(v,all)=>enStatus('burn',v,all);
+const weakE=(v,all)=>enStatus('weak',v,all);
+const vulnE=(v,all)=>enStatus('vuln',v,all);
+function onCrit(){if(hasP('アイリス')){B.p.block+=10}}
+
+// ================== デッキ操作 ==================
+async function drawN(n,turnStart){
+  const got=[];
+  for(let k=0;k<n;k++){
+    if(!B.draw.length){
+      if(!B.disc.length)break;
+      B.draw=shuffle(B.disc);B.disc=[];log('捨て札をシャッフルして山札に戻した');
+      if(hasP('ヒスイ')){addPoolDie({s:12,dirty:true},true);log('ヒスイ：d12（ダーティ）を追加')}
+    }
+    const c=B.draw.pop();B.hand.push(c);got.push(c);misha();
+    if(!turnStart)emit('searchAdd',c);
+    if(B.turnDraws!=null){B.turnDraws++;if(hasP('ナゾコ')&&B.turnDraws>5)B.p.block+=3}
+    await onDrawCard(c);
+  }
+  return got;
+}
+async function onDrawCard(c){
+  const d=def(c);
+  if(d.onDraw){await d.onDraw(c)}
+  if(d.onAdd)await d.onAdd(c);
+}
+function misha(){if(B.mishaTurn){B.p.atk+=10;B.p.counter+=10}}
+function toHandFrom(c,pile){const a=B[pile];const k=a.indexOf(c);if(k>=0)a.splice(k,1);B.hand.push(c);if(pile==='draw')misha();emit('searchAdd',c);const d=def(c);if(d.onAdd)d.onAdd(c)}
+function genCard(ci,s,o={}){const c=mkCard(ci,s,{gen:true,...o});B.hand.push(c);emit('gen',c);return c}
+function addToDraw(c){B.draw.splice(rnd(B.draw.length+1),0,c)}
+function mill(n){for(let k=0;k<n&&B.draw.length;k++)B.disc.push(B.draw.pop())}
+function exileCard(c){
+  ['hand','draw','disc'].forEach(p=>{const k=B[p].indexOf(c);if(k>=0)B[p].splice(k,1)});
+  B.exile.push(c);emit('destroy',{card:c});
+}
+function destroyDie(d){
+  if(d.pid){const k=B.pool.findIndex(p=>p.pid===d.pid);if(k>=0){B.exiledDice.push(B.pool[k]);B.pool.splice(k,1)}}
+  const t=B.tray.indexOf(d);if(t>=0)B.tray.splice(t,1);
+  emit('destroy',{die:d});
+}
+// ダイスを得る：pool=true ならバトル中ずっと（次ターン以降も）、falseならサブダイス（このターンのみ）
+function addPoolDie(o,silentNoTray){
+  const p={pid:PID++,s:o.s,o:o.o??-1,ivy:!!o.ivy,dirty:!!o.dirty,fragile:!!o.fragile};
+  B.pool.push(p);
+  if(!silentNoTray)pushTray(rollFrom(p));
+  return p;
+}
+function gainDie(s,o={}){
+  if(o.pool)return addPoolDie({s,...o});
+  const d={k:'die',id:UID++,s,v:o.v??rollV(s,o.dirty),sub:true,ivy:!!o.ivy,dirty:!!o.dirty,o:-1};
+  pushTray(d);B.subMade++;return d;
+}
+function pushTray(d){B.tray.push(d);emit('newDie',d)}
+function rollV(s,dirty){const m=dirty?Math.max(1,Math.floor(s/2)):s;let v=1+rnd(m);const L=stV(B.p,'lacer');if(L)v=Math.max(1,v-L);return v}
+function rollFrom(p){return {k:'die',id:UID++,pid:p.pid,s:p.s,v:rollV(p.s,p.dirty),ivy:p.ivy,dirty:p.dirty,fragile:p.fragile,term:p.term,o:p.o}}
+function poolOf(d){return d.pid?B.pool.find(p=>p.pid===d.pid):null}
+function setMax(d,s){const up=s>d.s;d.s=s;const p=poolOf(d);if(p)p.s=s;if(d.v>s)d.v=s;if(up)emit('maxUp',d)}
+function returnDie(d,v){if(d.virt)return;d.v=v??d.v;if(!B.tray.includes(d))B.tray.push(d);emit('dieChange',d)}
+const gainCoin=n=>{for(let k=0;k<n;k++){const c={pid:PID++,coin:1};B.pool.push(c);B.tray.push({k:'coin',id:UID++,pid:c.pid,v:rnd(2)})}emit('coin',n);floatAt($('tray'),'コイン+'+n,'#f2c14e')};
+const gainToken=n=>{for(let k=0;k<n;k++)B.tray.push({k:'token',id:UID++});emit('token',n);floatAt($('tray'),'トークン+'+n,'#7fd4ff')};
+const gainEnergy=n=>{for(let k=0;k<n;k++)B.tray.push({k:'energy',id:UID++});floatAt($('tray'),'エナジー+'+n,'#ffe14a')};
+
+// ================== 選択UI ==================
+function choose(items,{min=0,max=1,title='選択',html}){
+  return new Promise(res=>{
+    if(!items.length){res([]);return}
+    if(SPEED===0){res(items.slice(0,max));return}
+    const sel=new Set();
+    const draw=()=>{
+      $('ov').innerHTML=`<div class="ovbox"><h3>${title}</h3><div class="dim">${min===max?max+'つ':min+'〜'+max+'つ'}選択（${sel.size}）</div>
+      <div class="pick">${items.map((it,k)=>`<div class="pk ${sel.has(k)?'on':''}" onclick="PKT(${k})">${html(it)}</div>`).join('')}</div>
+      <button class="main" ${sel.size<min?'disabled':''} onclick="PKD()">決定</button></div>`;
+      $('ov').style.display='flex';
+    };
+    window.PKT=k=>{if(sel.has(k))sel.delete(k);else if(sel.size<max)sel.add(k);else if(max===1){sel.clear();sel.add(k)}draw()};
+    window.PKD=()=>{$('ov').style.display='none';res([...sel].map(k=>items[k]))};
+    draw();
+  });
+}
+const chooseCards=(cards,max,title,min=0)=>choose(cards,{min:Math.min(min,cards.length),max:Math.min(max,cards.length),title,html:c=>cardHTML(c,'mini')});
+const chooseDice=(ds,max,title,min=0)=>choose(ds,{min:Math.min(min,ds.length),max:Math.min(max,ds.length),title,html:d=>dieHTML(d,true)});
+
+// ================== 固有能力フック ==================
+function emit(ev,arg){
+  if(!B)return;
+  B.party.forEach(ci=>{if(B.disabled.includes(ci))return;const h=CH[ci].hooks;if(h&&h[ev]){const sn=snapP(),p0=POPC[ci]||0;h[ev](arg,ci);if((POPC[ci]||0)===p0)popDiff(ci,sn)}});
+}
+
+// ================== バトル ==================
+function startBattle(){
+  const st=G.stage;
+  const boss=st%5===0;
+  const n=boss?1:(st<=2?1:(Math.random()<.5?1:2));
+  const HPm=Math.pow(1.22,st-1),Am=Math.pow(1.12,st-1);
+  const en=[];
+  const pool=CHARS_ALL.filter(c=>!G.party.some(i=>CH[i].img===c));
+  for(let k=0;k<n;k++){
+    let hp=R1((boss?520:160+rnd(50))*HPm*(n===2?.65:1));
+    const img=boss?pick(BOSS_IMG):pick(pool);
+    en.push({n:boss?pick(['ティアラマザー','真・ヨノバル','シャドウ','真・アーシエル','ジュオン']):'刺客'+(k+1),img,hp,max:hp,atk:R1((boss?22:13+rnd(4))*Am*(n===2?.75:1)),block:0,str:0,st:{},boss,turn:0});
+  }
+  const party=G.party.slice();
+  // 固有能力の無効化（ハル：次のキャラ／ギナミス：前のキャラ）
+  const disabled=[];
+  party.forEach((ci,k)=>{if(CH[ci].n==='ハル'&&party[k+1]!=null)disabled.push(party[k+1]);if(CH[ci].n==='ギナミス'&&party[k-1]!=null)disabled.push(party[k-1])});
+  B={party,disabled,en,tgt:0,p:{hp:G.hp,block:0,atk:0,counter:0,crit:0,st:{}},permAtk:0,
+     pool:[],tray:[],draw:[],hand:[],disc:[],exile:[],exiledDice:[],logs:[],turn:0,dealt:0,
+     cardsUsed:0,usedDice:[],curMult:1,nextMult:null,allAoE:false,homiMul:1,lifesteal:false,extraTurn:false,
+     subMade:0,ivyUsed:false,once:{},noFragile:false,sel:null,turnDraws:null};
+  // ダイス
+  party.forEach(ci=>{const pd=parseDice(CH[ci].dice);pd.dice.forEach(d=>B.pool.push({pid:PID++,s:d.s,o:ci,ivy:d.ivy,dirty:d.dirty,fragile:d.fragile,term:d.term}));for(let k=0;k<pd.coins;k++)B.pool.push({pid:PID++,coin:1,o:ci,ivy:k<(pd.coinIvy||0)})});
+  const nd=B.pool.filter(p=>!p.coin).length;B.startDice=nd;
+  B.fewMul=hasP('ニーナ')?(nd<=4?1.5:nd<=6?1.35:nd<=8?1.2:0):0;
+  B.rengeki=hasP('カスカル')?(nd<=4?.4:nd<=6?.2:nd<=8?.1:0):0;
+  // デッキ（フェス組：投入枚数2倍）
+  const copies=party.map(()=>1);
+  party.forEach((ci,k)=>{if(B.disabled.includes(ci))return;const n=CH[ci].n;
+    if(['キダリイ','モエウタ','クライネ'].includes(n)&&k+1<party.length)copies[k+1]*=2;
+    if(n==='クソガキ'&&k+1<party.length)copies[k+1]*=3;
+    if(n==='ワダイチ')copies[0]*=2;});
+  party.forEach((ci,k)=>{for(let r=0;r<copies[k];r++)SUITS.forEach(s=>{if(CH[ci].cards[s])B.draw.push(mkCard(ci,s))})});
+  B.draw=shuffle(B.draw);
+  // 予約手札（ジュリア・カバネ・ローラ）
+  const res=new Set();
+  party.forEach((ci,k)=>{if(B.disabled.includes(ci))return;const n=CH[ci].n;
+    if(n==='ジュリア'){if(party[k-1]!=null)res.add(party[k-1]+'♠');res.add(ci+'♠')}
+    if(n==='ローラ'&&party[k-1]!=null)SUITS.forEach(s=>res.add(party[k-1]+s));});
+  B.reserved=[];
+  res.forEach(key=>{const c=B.draw.find(c=>c.ci+c.s===key);if(c){B.draw.splice(B.draw.indexOf(c),1);B.reserved.push(c)}});
+  emit('battleStart');
+  show('battle');$('log').innerHTML='';
+  B.en.forEach(rollIntent);
+  startTurn();
+}
+async function startTurn(){
+  B.turn++;busy=true;
+  B.p.block=0;B.p.atk=0;B.p.counter=0;B.p.crit=0;B.cardsUsed=0;B.usedDice=[];B.subMade=0;B.ivyUsed=false;B.lifesteal=false;B.extraTurn=false;B.turnDraws=0;B.yoichi=false;B.mishaTurn=false;
+  if(B.nextTurnMult){B.nextMult=B.nextTurnMult;B.nextTurnMult=0}
+  if(B.nextCrit){B.p.crit+=R1(B.nextCrit);B.nextCrit=0}
+  B.usedThisTurn=[];
+  if(B.carryAtk){B.p.atk+=B.carryAtk;B.carryAtk=0}   // マサキ
+  // ダイスを振る
+  B.tray=B.pool.map(p=>p.coin?{k:'coin',id:UID++,pid:p.pid,v:rnd(2),ivy:!!p.ivy}:rollFrom(p));
+  if(B.dirtyNext){B.dirtyNext=false;B.tray.forEach(d=>{if(d.k==='die'){d.dirty=true;d.v=Math.min(d.v,Math.max(1,Math.floor(d.s/2)))}});log('シグレ：ダイスが全てダーティに')}
+  if(B.nextSub&&B.nextSub.length){B.nextSub.forEach(s=>gainDie(s));log(`ヤガミ：d${B.nextSub.join('・d')}を得た`);B.nextSub=[]}
+  emit('turnStart');
+  if(B.discBack){B.discBack=false;B.draw=shuffle([...B.draw,...B.disc]);B.disc=[];log('トオオモ：捨て札が山札に戻った')}
+  if(hasP('ニセギク')&&statusCount(B.p))B.tray.forEach(d=>{if(d.k==='die')d.v=Math.min(d.s,d.v+1)});
+  // ドロー
+  let n=5;if(hasP('ノビシロ')&&B.startDice>=11)n+=2;
+  if(B.termBonus){n+=2;B.termBonus=false;log('チャバシラ：2枚多く引く')}
+  if(B.turn===1&&B.reserved.length){
+    if(B.reserved.length>=6){B.hand.push(...B.reserved)}else{B.hand.push(...B.reserved);await drawN(n-B.reserved.length,true)}
+    B.reserved=[];
+  }else await drawN(n,true);
+  // ヒナツ：特殊カードを引いた分追加ドロー
+  if(hasP('ヒナツ')){const k=B.hand.filter(c=>c.fragile||c.ivy||c.dirty).length;if(k){await drawN(k,true);log(`ヒナツ：${k}枚追加ドロー`)}}
+  B.turnDraws=5;
+  // いとし：破棄されたカード3枚につき1枚を手札へ
+  if(hasP('いとし')){const n=Math.floor(B.exile.length/3);const l=B.exile.filter(c=>!isPrison(c));if(n&&l.length){const ch=await chooseCards(l,n,`いとし：破棄されたカードから${n}枚を手札へ`,n);ch.forEach(c=>{B.exile.splice(B.exile.indexOf(c),1);B.hand.push(c)})}}
+  emit('afterDraw');
+  busy=false;B.sel=null;
+  render();
+}
+async function endTurn(){
+  if(busy)return;busy=true;
+  emit('endTurn');
+  // アイヴィ：残ったカード・ダイス
+  const ivyLeft=B.hand.filter(c=>c.ivy&&!c.keep).length+B.tray.filter(d=>d.ivy).length;
+  if(ivyLeft){const d=hurtP(G.maxhp*.1*ivyLeft,false);log(`アイヴィが${ivyLeft}個残った：${d}ダメージ`);if(d>0&&hasP('デモシカ')){aliveIdx().forEach(i=>hitOne(i,d,{noAtk:1}));log(`デモシカ：敵全体に${d}ダメージ`)}}
+  // コネット
+  if(hasP('コネット')&&B.subMade){const v=B.subMade*20;aliveIdx().forEach(i=>hitOne(i,v,{noAtk:true}));log(`コネット：サブダイス${B.subMade}個×20を全体に`)}
+  // 手札を捨てる（keepは残す）
+  B.hand.forEach(c=>c.termTurn=false);
+  const keep=B.hand.filter(c=>c.keep);
+  if(hasP('ヤガミ')){const n=B.hand.length-keep.length;if(n>0){addPoolDie({s:n},true);log(`ヤガミ：d${n}を得た（バトル中）`)}}
+  B.hand.filter(c=>!c.keep).forEach(c=>{c.placed=[];B.disc.push(c)});
+  B.hand=keep;keep.forEach(c=>{c.keep=c.keepForever||false;c.placed=[]});
+  // マヤのコイン（このターンのみ表）を消す
+  B.pool=B.pool.filter(p=>!p.tempCoin);
+  B.tray=[];B.sel=null;
+  // 状態異常（味方）
+  if(!hasP('コダマ')){
+    if(stV(B.p,'poison'))hurtP(stV(B.p,'poison'),false);
+    if(stV(B.p,'burn'))hurtP(B.p.hp*stV(B.p,'burn')/100,false);
+  }
+  tickSt(B.p);
+  // 状態異常（敵）
+  B.en.forEach((e,i)=>{if(e.hp<=0)return;
+    if(stV(e,'poison')){e.hp-=stV(e,'poison');floatAt(enEl(i),'毒-'+stV(e,'poison'),'#5bd18b')}
+    if(stV(e,'burn')){const b=R1(e.hp*stV(e,'burn')/100);e.hp-=b;floatAt(enEl(i),'火傷-'+b,'#ff9b5b')}
+    if(e.hp<=0){e.hp=0;log(`${e.n}は倒れた`)}
+    tickSt(e)});
+  render();
+  if(B.p.hp<=0){await sleep(400);gameOver();return}
+  if(!aliveIdx().length){await sleep(400);winBattle();return}
+  await sleep(300);
+  if(B.extraTurn){log('追加ターン！');busy=false;startTurn();return}
+  // 敵の行動
+  for(let i=0;i<B.en.length;i++){const e=B.en[i];if(e.hp<=0)continue;e.block=0;await enemyAct(e,i);renderLite();if(B.p.hp<=0){await sleep(400);gameOver();return}await sleep(250)}
+  if(!aliveIdx().length){winBattle();return}
+  B.en.forEach(e=>{if(e.hp>0)rollIntent(e)});
+  busy=false;startTurn();
+}
+function rollIntent(e){
+  e.turn++;const A=e.atk+e.str;let it;
+  if(e.boss&&e.turn%4===0)it={mv:'big',d:A*3};
+  else{const r=Math.random();
+    if(r<.38)it={mv:'atk',d:R1(A*(1+Math.random()*.3))};
+    else if(r<.55)it={mv:'multi',d:R1(A*.4),h:3};
+    else if(r<.68)it={mv:'def',k:R1(A*1.5),d:R1(A*.5)};
+    else if(r<.88){const k=pick(['poison','burn','weak','lacer','vuln']);it={mv:'deb',k,v:{poison:R1(4+A*.3),burn:8,weak:20,lacer:1,vuln:25}[k],d:R1(A*.5)}}
+    else it={mv:'buff',s:R1(2+A*.15),k:R1(A*.6)};}
+  e.it=it;
+}
+function intentHTML(e){const it=e.it;if(!it||e.hp<=0)return'';const s=[];
+  if(it.d!=null)s.push(`⚔${R1(it.d)}${it.h?'×'+it.h:''}`);if(it.k&&it.mv!=='deb')s.push(`🛡${it.k}`);if(it.mv==='deb')s.push(ST_NAME[it.k][0]+ST_NAME[it.k][1]+it.v);if(it.s)s.push(`💪+${it.s}`);if(it.mv==='big')s.unshift('💥');return s.join(' ')}
+async function enemyAct(e,i){
+  const it=e.it;if(!it)return;
+  const el=enEl(i);if(el){el.style.transform='translateY(10px)';setTimeout(()=>el.style.transform='',180)}
+  if(it.mv==='def'||it.mv==='buff')e.block+=it.k;
+  if(it.s)e.str+=it.s;
+  if(it.d!=null){const h=it.h||1;for(let k=0;k<h;k++){let d=it.d;if(stV(e,'weak'))d*=1-stV(e,'weak')/100;if(stV(e,'lacer'))d=Math.max(0,d-stV(e,'lacer'));if(stV(B.p,'vuln'))d*=1+stV(B.p,'vuln')/100;hurtP(d,true,e);renderLite();if(B.p.hp<=0||e.hp<=0)break;if(h>1)await sleep(120)}}
+  if(it.mv==='deb')selfSt(it.k,it.v);
+}
+function winBattle(){
+  G.hp=B.p.hp;busy=false;
+  const st=G.stage;
+  if(st%5===0){G.hp=G.maxhp}
+  const opts=[
+    {t:`回復：HP+${R1(G.maxhp*.35)}`,f:()=>{G.hp=Math.min(G.maxhp,G.hp+R1(G.maxhp*.35))}},
+    {t:'最大HP+40',f:()=>{G.maxhp+=40;G.hp+=40}},
+    {t:'カード1枚を永続ソウル＋＋',f:async()=>{const all=[];G.party.forEach(ci=>SUITS.forEach(s=>all.push(mkCard(ci,s))));const [c]=await chooseCards(all,1,'永続でソウル＋＋するカード',1);if(c){G.soul[cardKey(c.ci,c.s)]=(G.soul[cardKey(c.ci,c.s)]||0)+1}}},
+  ];
+  $('ov').innerHTML=`<div class="ovbox"><h2>第${st}戦 勝利！</h2>${st%5===0?'<div>ボス撃破：HP全回復</div>':''}<div>HP ${G.hp}/${G.maxhp}</div><div class="dim">報酬を1つ選ぶ</div>
+   <div class="choiceRow">${opts.map((o,k)=>`<button class="main" onclick="takeRw(${k})">${o.t}</button>`).join('')}</div></div>`;
+  $('ov').style.display='flex';
+  window.takeRw=async k=>{$('ov').style.display='none';await opts[k].f();G.stage++;B=null;startBattle()};
+}
+function gameOver(){
+  busy=false;
+  $('ov').innerHTML=`<div class="ovbox"><h2 style="color:#ff6b81">全滅……</h2><div>第${G.stage}戦で力尽きた（到達 ${G.stage-1}勝）</div>
+  <div class="choiceRow">${G.party.map(i=>faceHTML(i,'gray')).join('')}</div><button class="main" onclick="$('ov').style.display='none';toSelect()">パーティ選択へ</button></div>`;
+  $('ov').style.display='flex';
+}
+
+// ================== 配置・カード使用 ==================
+function clickPart(id){
+  if(busy)return;
+  B.sel=B.sel===id?null:id;render();
+}
+function trayPart(id){return B.tray.find(d=>d.id===id)}
+async function clickCard(uid){
+  if(busy)return;
+  const c=B.hand.find(c=>c.uid===uid);if(!c)return;
+  if(B.sel==null){return}
+  const p=trayPart(B.sel);if(!p)return;
+  const d=def(c);
+  if(d.first&&B.cardsUsed>0){floatAt(document.querySelector(`[data-uid="${uid}"]`),'ターン最初のみ','#ff6b81');return}
+  if(!canPlaceOn(c,p)){floatAt(document.querySelector(`[data-uid="${uid}"]`),'置けない','#ff6b81');return}
+  B.tray.splice(B.tray.indexOf(p),1);c.placed.push(p);B.sel=null;
+  // 次に選ぶパーツを自動選択（同種）
+  if(ready(c)&&autoFire(c)&&!c.placed.some(x=>x.k==='energy'&&false)){render();await useCard(c);return}
+  render();
+}
+function unplace(uid,k){if(busy)return;const c=B.hand.find(c=>c.uid===uid);if(!c)return;const p=c.placed.splice(k,1)[0];if(p)B.tray.push(p);render()}
+async function activate(uid){if(busy)return;const c=B.hand.find(c=>c.uid===uid);if(c&&ready(c))await useCard(c)}
+async function useCard(c){
+  busy=true;
+  const d=def(c);
+  const parts=c.placed.slice();c.placed=[];
+  const ds=parts.filter(isDie),coins=parts.filter(p=>p.k==='coin'),tokens=parts.filter(p=>p.k==='token');
+  const energy=parts.some(p=>p.k==='energy');
+  if(ds.some(x=>x.ivy)||coins.some(x=>x.ivy))B.ivyUsed=true;
+  let sum=SUM(ds);
+  if(d.sumRef&&hasP('アキュー'))sum+=5;
+  if(d.sumRef&&hasP('ララリーナ')&&B.tray.filter(p=>p.k==='token').length>=3)sum+=3;
+  if(energy)sum*=2;
+  const S=effS(c,[...ds,...coins]);B.dealt=0;
+  const x={c,ds,coins,tokens,energy,sum,n:ds.length,S,v:ds[0]?ds[0].v:0,ci:c.ci};
+  // 倍率（トオオモ）
+  B.curMult=B.nextMult||1;const hadMult=!!B.nextMult;B.nextMult=null;
+  // 使用したダイスの処理（コイン・トークンは消費、ダイスは使用済み）
+  ds.forEach(dd=>{B.usedDice.push(dd);if(dd.fragile&&!B.noFragile){destroyDie(dd)}});
+  coins.forEach(cn=>{});
+  // カードを手札から外す
+  const hi=B.hand.indexOf(c);if(hi>=0)B.hand.splice(hi,1);
+  B.cardsUsed++;B.usedThisTurn.push(c);
+  log(`${cname(c)}「${d.t.replace(/\{S\}/g,fmt(S)).slice(0,22)}…」← ${parts.filter(p=>p.k!=='energy').map(p=>p.k==='die'?p.v:p.k==='coin'?(p.v?'表':'裏'):'◆').join('・')}${energy?' ⚡E':''}`);
+  render();
+  try{await d.fx(x)}catch(err){console.error(err);log('（効果エラー）'+err.message)}
+  emit('cardUsed',{c,x});
+  if(d.term||c.termTurn||ds.some(z=>z.term)){B.forceEnd=true;if(hasP('チャバシラ'))B.termBonus=true}
+  if(hadMult)B.curMult=1;
+  B.curMult=1;
+  // 使用後のカードの行き先
+  if(c.toDraw){c.toDraw=false;addToDraw(c)}
+  else if(c.exileNow){c.exileNow=false;B.exile.push(c);emit('destroy',{card:c})}
+  else if(energy||d.multi||c.stay||tsumugi(coins)){c.stay=false;B.hand.push(c)}
+  else if(c.fragile&&!B.noFragile&&!(d.energySave&&energy)){B.exile.push(c);emit('destroy',{card:c})}
+  else if(c.keepNext){c.keepNext=0;c.keep=true;B.hand.push(c)}
+  else B.disc.push(c);
+  renderLite();await sleep(150);busy=false;
+  if(B.p.hp<=0){gameOver();return}
+  if(!aliveIdx().length){render();await sleep(300);winBattle();return}
+  if(B.forceEnd){B.forceEnd=false;render();log('ターンが強制終了した');endTurn();return}
+  render();
+}
+function yomiyuriKeep(c){return true}
+// ヨミユリ：次のキャラの♠は使っても手札に残る
+function tsumugi(coins){if(hasP('ツムギ')&&coins.some(c=>c.v)&&Math.random()<.2){log('ツムギ：カードが手札に残った');return true}return false}
+
+// 右クリック：マヤの振り直し
+function rerollDie(ev,id){ev.preventDefault();if(busy||!hasP('マヤ')||B.once.mayaTurn===B.turn)return;const d=trayPart(id);if(!d||d.k!=='die')return;d.v=rollV(d.s,d.dirty);d.rr=1;B.once.mayaTurn=B.turn;log('マヤ：ダイスを振り直した');render()}
+
+// ================== 条件・効果のヘルパー ==================
+const D=(n,txt,die)=>({n,txt,die});
+const Z=(n,extra='')=>({n,zoro:1,txt:`ゾロ目${n}個${extra}`});
+const STR=(n)=>({n,stairs:1,txt:`階段${n}個`});
+const ANY=(txt,o={})=>({min:1,max:30,manual:1,txt,...o});
+const C=(S,nd,t,fx,o={})=>({S,nd,t,fx,...o});
+const tray=()=>B.tray.filter(p=>p.k==='die');
+const coinsHeld=()=>B.pool.filter(p=>p.coin).length;
+async function searchTo(from,n,title,filter=()=>true,min=0){
+  const list=(from==='both'?[...B.draw,...B.disc]:B[from]).filter(filter);
+  const ch=await chooseCards(list,Math.round(n),title,min);
+  ch.forEach(c=>toHandFrom(c,B.draw.includes(c)?'draw':'disc'));
+  return ch;
+}
+async function lookTop(n,take){
+  const top=B.draw.slice(-Math.round(n)).reverse();
+  const ch=await chooseCards(top,take,`山札の上${top.length}枚から${take}枚を手札へ`);
+  ch.forEach(c=>toHandFrom(c,'draw'));
+}
+function copyCard(c){const n=mkCard(c.ci,c.s,{gen:true});n.S=c.S;n.fragile=c.fragile;n.ivy=c.ivy;n.dirty=c.dirty;B.hand.push(n);emit('gen',n);return n}
+const others=x=>B.hand.filter(c=>c!==x.c);
+async function chooseHand(x,n,title,min=1){return chooseCards(others(x),n,title,min)}
+const cleanse=c=>{c.fragile=false;c.ivy=false;c.dirty=false};
+const PRISON={S:null,get nd(){return B&&hasP('ミーシャ')?{n:1,txt:'ダイス1個（ミーシャ）'}:null},get t(){return B&&hasP('ミーシャ')?'監獄：ダイス1個を置くと2枚引く（ミーシャ）':'監獄：使用できない。手札を圧迫する。'},fx:async()=>{if(hasP('ミーシャ'))await drawN(2)}};
+function addPrison(n,toHand){for(let k=0;k<n;k++){const c={uid:UID++,ci:PRISON_CI,s:'♠',S:0,placed:[],prison:true};if(toHand)B.hand.push(c);else addToDraw(c)}emit('prison',n)}
+const isPrison=c=>c.ci===PRISON_CI||CH[c.ci].cards[c.s]===PRISON;
+
+
+// ホウムラ：ダメージ＋状態異常。手元のダイスが少ないと自分にも
+async function HOMU(x,k,lim){const nd=tray().length+x.n;await hit(x.S);enStatus(k,10);if(nd<=lim){hurtP(x.S,false);selfSt(k,10);log(`ホウムラ：ダイス${nd}個（${lim}個以下）なので自分にも`)}}
+// デビル：3枚引いて手元の出目−2
+async function DEVIL(){await drawN(3);tray().forEach(d=>d.v=Math.max(1,d.v-2));log('手元のダイスの出目−2')}
+// ロクセイ：他のカードの効果を、指定の合計値で使う
+async function ROKU(x,from,sum){
+  const l=B[from].filter(c=>{const n=def(c).nd;return n&&c!==x.c&&!n.coin&&!n.coinHeads&&!n.token&&!n.coinMax});
+  const [c]=await chooseCards(l,1,`効果を使うカード（合計${sum}扱い）`,1);if(!c)return;
+  const vd={k:'die',id:UID++,s:sum,v:sum,o:-1,virt:1};
+  log(`ロクセイ：${cname(c)}を合計${sum}として使う`);
+  await def(c).fx({c,ds:[vd],coins:[],tokens:[],energy:false,sum,n:1,S:effS(c),v:sum,ci:c.ci});
+}
+// ================== キャラクター ==================
+// g:グループ ty:タイプ dice:ダイス hp:HP ps:固有能力 pprov:能力が仮 hooks:能力の処理 cards:{♠♥♦♣}
+// カードの prov:1 は Claude が仮で埋めたもの
+const CH=[
+// ---------- 陰謀組 ----------
+{g:'陰謀組',n:'アキュー',ty:'きかい／みず',dice:'1d6+1d4',hp:100,ps:'ダイスの合計値を参照する効果は、合計が＋5される（条件には関係ない）',
+ cards:{
+ '♠':C(1,Z(2),'山札から好きなカードを「このバトルでのアキュー♠の発動回数」枚、手札に加える',async x=>{B.once.akyu=(B.once.akyu||0)+1;await searchTo('draw',B.once.akyu,'山札から手札へ（'+B.once.akyu+'枚）')}),
+ '♥':C(1,STR(2),'捨て札を全て山札に戻し、好きなカード1枚を手札に加える',async x=>{B.draw=shuffle([...B.draw,...B.disc]);B.disc=[];await searchTo('draw',1,'山札から手札へ')}),
+ '♦':C(4,D(1,'ダイス1個'),'出目×{S}ダメージ。パーティ4人の♠カード1枚をコピーして手札に加える',async x=>{await hit(x.v*x.S);const l=B.party.map(ci=>mkCard(ci,'♠'));const [c]=await chooseCards(l,1,'コピーする♠カード',1);if(c){c.gen=true;B.hand.push(c);emit('gen',c)}},{prov:1}),
+ '♣':C(180,ANY('合計8以上',{sumGE:8}),'合計×{S}%ダメージ',async x=>{await hit(x.sum*x.S/100)},{prov:1,sumRef:1}),
+}},
+{g:'陰謀組',n:'アズサ',ty:'ゴースト／ジョーカー',dice:'1d4',hp:95,ps:'ターン開始時以外で山札からカードを手札に加えた時、手元のランダムなダイス1個の最大値を＋2',
+ hooks:{searchAdd(){const t=tray();if(t.length){const d=pick(t);setMax(d,d.s+2)}}},
+ cards:{
+ '♠':C(3,D(1,'ダイス1個'),'置いたダイスを振り直し、相手の最大HP×出目×{S}%のダメージ',async x=>{const v=rollV(x.ds[0].s);hitPctMax(v*x.S);log('振り直し：'+v)}),
+ '♥':C(0,STR(2),'このカードが手札に加わったとき、d6を得る。使うと1枚引く',async x=>{await drawN(1)},{onAdd:async()=>{gainDie(6)}}),
+ '♦':C(180,ANY('好きな数'),'合計×{S}%ダメージ。置いたダイスの最大値を全て＋1',async x=>{await hit(x.sum*x.S/100);x.ds.forEach(d=>setMax(d,d.s+1))},{sumRef:1}),
+ '♣':C(2,D(1,'ダイス1個'),'{S}枚引く',async x=>{await drawN(Math.round(x.S))},{prov:1}),
+}},
+{g:'陰謀組',n:'ヨミユリ',ty:'サイコ／ノーマル',dice:'2d6+1d4',hp:105,ps:'毎ターン開始時、ダイスの出目の合計分のブロックを得る。代わりにラン開始時のHPが半分になる（最大HPはそのまま）',
+ hooks:{turnStart(){const v=SUM(tray());if(v)B.p.block+=v}},
+ cards:{
+ '♠':C(150,ANY('好きな数'),'合計の{S}%のブロック。使っても手札に残る',async x=>{block(x.sum*x.S/100)},{sumRef:1,multi:1}),
+ '♥':C(300,D(1,'ダイス1個'),'自分のブロックの{S}%のダメージ',async x=>{await hit(B.p.block*x.S/100)}),
+ '♦':C(20,Z(2),'相手に毒{S}',async x=>{poisonE(x.S)}),
+ '♣':C(1,D(1,'ダイス1個'),'手札1枚をソウル＋',async x=>{const [c]=await chooseHand(x,1,'ソウル＋するカード');if(c)soulUp(c,1)},{prov:1}),
+}},
+{g:'陰謀組',n:'ジュリア',ty:'きかい',dice:'3d4',hp:100,ps:'パーティの前のキャラの♠カードは、バトル開始時に必ず手札に入る（自分の♠も）',
+ cards:{
+ '♠':C(300,D(2,'ダイス2個'),'合計の{S}%のアタックを得る。バトル開始時に必ず手札に入る',async x=>{atk(x.sum*x.S/100)},{sumRef:1}),
+ '♥':C(20,{min:2,max:30,manual:1,zoro:1,txt:'ゾロ目2個以上'},'ブロックの半分のアタックを得てから、{S}ダメージ×個数回',async x=>{if(B.p.block)atk(B.p.block/2);await hit(x.S,{hits:x.n})}),
+ '♦':C(20,D(1,'ダイス1個'),'相手に脆弱{S}',async x=>{vulnE(x.S)},{prov:1}),
+ '♣':C(15,STR(2),'{S}ダメージ＋1枚引く',async x=>{await hit(x.S);await drawN(1)},{prov:1}),
+}},
+{g:'陰謀組',n:'クソガキ',ex:1,ty:'みず／サイコ',dice:'3d6',hp:60,ps:'パーティの次のキャラのデッキ投入枚数を3倍にする',
+ cards:{
+ '♠':C(4,D(1,'ダイス1個'),'このカードが手札に加わったとき、捨て札の枚数×{S}ダメージ。ダイスを置くと山札に戻る',async x=>{x.c.toDraw=true},{onAdd:async c=>{const v=B.disc.length*effS(c);if(v>0){fixTgt();hitOne(B.tgt,v,{noAtk:1});renderLite();log(`クソガキ♠：${R1(v)}ダメージ`)}}}),
+ '♥':C(200,Z(3),'置いた後に手元のダイスが残っていなければ{S}ダメージ',async x=>{if(!tray().length)await hit(x.S);else log('ダイスが残っているので不発')}),
+ '♦':C(5,STR(3),'合計×{S}ダメージの攻撃を2回',async x=>{await hit(x.sum*x.S,{hits:2})},{sumRef:1}),
+ '♣':C(120,D(3,'1のダイス3個',d=>d.v===1),'アタック{S}を得て、山札・捨て札からカード1枚を手札に加える',async x=>{atk(x.S);await searchTo('both',1,'手札に加えるカード')}),
+}},
+{g:'陰謀組',n:'てりやき',ex:1,ty:'かぜ',dice:'3d6',hp:170,ps:'カードを使うたび、手元のダイスの最大値のうち一番大きい値だけアタックを得る',
+ hooks:{cardUsed(){const t=tray();if(t.length)B.p.atk+=Math.max(...t.map(d=>d.s))}},
+ cards:{
+ '♠':C(0,D(1,'ダイス1個'),'山札から♥カード1枚を手札に加える',async x=>{await searchTo('draw',1,'♥カードを手札へ',c=>c.s==='♥')}),
+ '♥':C(0,D(1,'ダイス1個'),'山札から♦カード1枚を手札に加える',async x=>{await searchTo('draw',1,'♦カードを手札へ',c=>c.s==='♦')}),
+ '♦':C(0,D(1,'ダイス1個'),'山札から♣カード1枚を手札に加える',async x=>{await searchTo('draw',1,'♣カードを手札へ',c=>c.s==='♣')}),
+ '♣':C(20,D(1,'ダイス1個'),'山札から♠カード1枚を手札に加え、{S}ダメージ',async x=>{await searchTo('draw',1,'♠カードを手札へ',c=>c.s==='♠');await hit(x.S)}),
+}},
+// ---------- 鎮守府組 ----------
+{g:'鎮守府組',n:'ジャスカ',ty:'きかい／サイコ',dice:'1d6+1d4+c1',hp:110,ps:'ターン開始時、表のコイン1枚につきアタック＋3',pprov:1,
+ hooks:{turnStart(){const h=B.tray.filter(p=>p.k==='coin'&&p.v).length;if(h)B.p.atk+=3*h}},
+ cards:{
+ '♠':C(15,{n:1,coin:1,coinHeads:1,die:d=>d.v===d.s,txt:'表コイン＋最大値のダイス1個'},'手持ちのダイスの数×{S}ダメージ＋アタック({S}+5)',async x=>{atk(x.S+5);await hit(tray().length*x.S)}),
+ '♥':C(0,{n:0,coin:1,txt:'コイン1枚'},'置いたコインをトス。表ならコイン1枚追加、裏なら消滅',async x=>{const cn=x.coins[0];if(Math.random()<.5){gainCoin(1);log('表！コイン+1')}else{B.pool=B.pool.filter(p=>p.pid!==cn.pid);log('裏…コインが消えた')}}),
+ '♦':C(5,D(1,'ダイス1個'),'偶数ならコイン1枚を得る。奇数なら出目×{S}のブロック',async x=>{if(x.v%2===0)gainCoin(1);else block(x.v*x.S)},{prov:1}),
+ '♣':C(10,{n:0,min:0,max:0,coinMax:3,manual:1,ok:(d,c)=>c.length>=1,txt:'コイン1〜3枚'},'コイン1枚につき{S}ダメージ（表は2倍）',async x=>{let t=0;x.coins.forEach(c=>t+=c.v?2:1);await hit(x.S*t)},{prov:1}),
+}},
+{g:'鎮守府組',n:'マヤ',ty:'だいち／ビースト',dice:'1d4+c1',hp:130,ps:'各ターン1回だけダイスを振り直せる（ダイスを右クリック）',
+ cards:{
+ '♠':C(5,{n:2,coin:1,coinHeads:1,txt:'表コイン＋ダイス2個'},'ダイスの合計×{S}ダメージ',async x=>{await hit(x.sum*x.S)},{sumRef:1}),
+ '♥':C(0,{n:0,coin:1,txt:'コイン1枚'},'コインを表にして戻す。そのコインはターン終了時に消滅',async x=>{const cn=x.coins[0];cn.v=1;B.tray.push(cn);const p=B.pool.find(p=>p.pid===cn.pid);if(p)p.tempCoin=1}),
+ '♦':C(4,D(1,'ダイス1個'),'出目×{S}のブロック',async x=>{block(x.v*x.S)},{prov:1}),
+ '♣':C(6,{n:1,coin:1,txt:'コイン＋ダイス1個'},'出目×{S}ダメージ。表なら2倍',async x=>{await hit(x.v*x.S*(x.coins[0].v?2:1))},{prov:1}),
+}},
+{g:'鎮守府組',n:'キャンディ',ty:'ほのお／ゴースト',dice:'2d6+1d4',hp:110,ps:'コインを獲得するたびブロック5',pprov:1,
+ hooks:{coin(n){B.p.block+=5*n}},
+ cards:{
+ '♠':C(20,Z(4),'手札の枚数×{S}ダメージ',async x=>{await hit((B.hand.length)*x.S)}),
+ '♥':C(1,STR(2),'コインを{S}枚獲得',async x=>{gainCoin(Math.round(x.S))}),
+ '♦':C(10,{n:0,coin:1,coinHeads:1,txt:'表コイン1枚'},'持っているコインの数×{S}ダメージ',async x=>{await hit(coinsHeld()*x.S)},{prov:1}),
+ '♣':C(5,D(1,'ダイス1個'),'相手に火傷{S}',async x=>{burnE(x.S)},{prov:1}),
+}},
+{g:'鎮守府組',n:'メルダム',ty:'むし／サイコ',dice:'3d4',hp:100,ps:'ターン開始時、裏のコイン1枚につき1枚引く',
+ hooks:{afterDraw(){const n=B.tray.filter(p=>p.k==='coin'&&!p.v).length;if(n){drawN(n);log(`メルダム：裏コイン${n}枚で${n}枚ドロー`)}}},
+ cards:{
+ '♠':C(10,D(2,'最大値のダイス2個',d=>d.v===d.s),'d6を1個獲得し、手持ちのダイスの数×{S}ダメージ',async x=>{gainDie(6,{pool:1});await hit(tray().length*x.S)}),
+ '♥':C(1,Z(2),'コインを{S}枚獲得',async x=>{gainCoin(Math.round(x.S))}),
+ '♦':C(0,{n:0,coin:1,txt:'コイン1枚'},'表ならd6のサブダイス2個、裏なら1個に変える（コインは消える）',async x=>{const cn=x.coins[0];B.pool=B.pool.filter(p=>p.pid!==cn.pid);gainDie(6);if(cn.v)gainDie(6)},{prov:1}),
+ '♣':C(8,D(1,'ダイス1個'),'出目1のサブダイス4個＋出目6のサブダイス1個を手元に加える。フラジャイル',async x=>{for(let k=0;k<4;k++)gainDie(4,{v:1});gainDie(6,{v:6})},{fragile:1}),
+}},
+{g:'鎮守府組',n:'ツムギ',ex:1,ty:'みず／きかい',dice:'c4(アイヴィ)+2d6',hp:140,ps:'表コインを置いたカードは、20%の確率で使っても手札に残る',
+ cards:{
+ '♠':C(300,{n:3,coin:2,die:d=>d.v===1,ok:(d,c)=>c.some(x=>x.v)&&c.some(x=>!x.v),txt:'表コイン＋裏コイン＋1のダイス3個'},'{S}ダメージ',async x=>{await hit(x.S)}),
+ '♥':C(0,{n:0,coin:1,coinHeads:1,txt:'表コイン1枚'},'出目1のd6サブダイスを1個得る。使っても手札に残る',async x=>{gainDie(6,{v:1})},{multi:1}),
+ '♦':C(40,{n:1,coin:1,ok:(d,c)=>c.some(x=>!x.v),txt:'裏コイン＋ダイス1個'},'{S}ダメージ。置いたコインとダイスを破棄',async x=>{await hit(x.S);x.ds.forEach(destroyDie);x.coins.forEach(c=>{B.pool=B.pool.filter(p=>p.pid!==c.pid);emit('destroy',{})})}),
+ '♣':C(3,{n:0,min:0,max:0,coinMax:8,manual:1,ok:(d,c)=>c.length>=1,txt:'コイン好きな数'},'置いたコインが全て裏になるまでまとめてトスし、トスした回数だけ{S}ダメージの攻撃',async x=>{const n=x.coins.length;let t=0;do{t++}while(t<30&&[...Array(n)].some(()=>Math.random()<.5));log(`ツムギ♣：${t}回トス`);await hit(x.S,{hits:t})}),
+}},
+{g:'鎮守府組',n:'カケギク',ex:1,ty:'ビースト',dice:'0d6',hp:100,hprov:1,ps:'各ターン開始時、手元の表コインの数だけd24のサブダイスを得る',
+ hooks:{turnStart(){const h=B.tray.filter(p=>p.k==='coin'&&p.v).length;for(let k=0;k<h;k++)gainDie(24)}},
+ cards:{
+ '♠':C(30,D(1,'3の倍数のダイス1個',d=>d.v%3===0),'敵全体に{S}ダメージ',async x=>{await hit(x.S,{all:1})}),
+ '♥':C(100,ANY('合計24以上',{sumGE:24}),'他の手札を全て捨て、そのソウル値の合計の{S}%ダメージ',async x=>{const l=others(x);let t=0;l.forEach(c=>{t+=c.S||0;B.hand.splice(B.hand.indexOf(c),1);c.placed.forEach(p=>B.tray.push(p));c.placed=[];B.disc.push(c)});await hit(t*x.S/100)},{sumRef:1}),
+ '♦':C(null,D(1,'ダイス1個'),'d12のサブダイスを2個得る。手札に監獄を1枚加える',async x=>{gainDie(12);gainDie(12);addPrison(1,true)}),
+ '♣':C(4,D(1,'このターン振り直したダイス1個',d=>d.rr),'（出目＋{S}）ダメージの攻撃を{S}回',async x=>{await hit(x.v+x.S,{hits:Math.max(1,Math.round(x.S))})}),
+}},
+// ---------- 九鬼水軍組 ----------
+{g:'九鬼水軍組',n:'カスカル',ty:'みず／かみなり',dice:'1d10',hp:85,ps:'バトル開始時のダイスの数に応じて、攻撃が確率で連撃になる（8個以下10%／6個以下20%／4個以下40%）',
+ cards:{
+ '♠':C(18,D(1,'7以上のダイス1個',d=>d.v>=7),'出目×{S}ダメージ。このカードを複製して山札に加える',async x=>{await hit(x.v*x.S);addToDraw(mkCard(x.ci,'♠',{gen:true}))}),
+ '♥':C(200,D(1,'最大値との差が3以下のダイス1個',d=>d.s-d.v<=3),'出目の2乗の{S}%ダメージ',async x=>{await hit(x.v*x.v*x.S/100)}),
+ '♦':C(0,D(1,'ダイス1個'),'置いたダイスの最大値分のアタックを得る',async x=>{atk(x.ds[0].s)}),
+ '♣':C(12,{n:2,sumGE:12,txt:'ダイス2個・合計12以上'},'合計×{S}ダメージ',async x=>{await hit(x.sum*x.S)},{prov:1,sumRef:1}),
+}},
+{g:'九鬼水軍組',n:'グゼキエル',ty:'みず／かぜ',dice:'1d10',hp:100,ps:'ダイスの最大値が上がるたびブロック4',pprov:1,
+ hooks:{maxUp(){B.p.block+=4}},
+ cards:{
+ '♠':C(2,ANY('好きな数'),'置いたダイス全ての最大値を＋{S}（バトル中）。そのうち1個を破棄（サブダイスがあればサブダイスを破棄）',async x=>{x.ds.forEach(d=>setMax(d,d.s+Math.round(x.S)));if(x.ds.length){const sub=x.ds.find(d=>d.sub);destroyDie(sub||x.ds.reduce((a,d)=>d.s<a.s?d:a))}}),
+ '♥':C(1,D(1,'ダイス1個'),'{S}ダメージの攻撃を、ダイスの最大値の回数行う',async x=>{await hit(x.S,{hits:x.ds[0].s})}),
+ '♦':C(null,D(1,'5以下のダイス1個',d=>d.v<=5),'山札の上から5枚を見て、好きな2枚を手札に加える',async x=>{await lookTop(5,2)}),
+ '♣':C(8,STR(2),'合計×{S}ダメージ',async x=>{await hit(x.sum*x.S)},{prov:1,sumRef:1}),
+}},
+{g:'九鬼水軍組',n:'ザコジラ',ty:'みず／ビースト',dice:'1d10',hp:105,ps:'ダイスが増えるたびアタック＋3',pprov:1,
+ hooks:{newDie(){B.p.atk+=3}},
+ cards:{
+ '♠':C(100,D(1,'ダイス1個'),'出目の{S}%をアタックに加え、出目の半分を最大値とするダイスを追加（バトル中）',async x=>{atk(x.v*x.S/100);gainDie(Math.max(2,Math.floor(x.v/2)),{pool:1})}),
+ '♥':C(100,D(1,'5以下のダイス1個',d=>d.v<=5),'出目の{S}%をアタックに加え、出目の2倍を最大値とするダイスを追加（バトル中）',async x=>{atk(x.v*x.S/100);gainDie(Math.max(2,x.v*2),{pool:1})}),
+ '♦':C(2,Z(2),'d6のサブダイスを{S}個得る',async x=>{for(let k=0;k<Math.round(x.S);k++)gainDie(6)},{prov:1}),
+ '♣':C(12,D(1,'4以上のダイス1個',d=>d.v>=4),'出目×{S}ダメージ',async x=>{await hit(x.v*x.S)}),
+}},
+{g:'九鬼水軍組',n:'ウザイフ',ty:'みず／サイコ',dice:'1d10',hp:100,ps:'バトル開始時のダイスが5個以下なら、毎ターン開始時にd10のサブダイスを1個得る',
+ hooks:{turnStart(){if(B.startDice<=5)gainDie(10)}},
+ cards:{
+ '♠':C(0,Z(2),'2つの出目を合計した値のダイスを生成する（バトル中残る）',async x=>{const p=addPoolDie({s:x.sum},true);pushTray({...rollFrom(p),v:x.sum})}),
+ '♥':C(15,D(1,'最大値のダイス1個',d=>d.v===d.s),'出目×{S}のブロック無視ダメージ',async x=>{await hit(x.v*x.S,{pierce:1})},{prov:1}),
+ '♦':C(1,D(1,'ダイス1個'),'{S}枚引く',async x=>{await drawN(Math.round(x.S))},{prov:1}),
+ '♣':C(20,D(1,'8以上のダイス1個',d=>d.v>=8),'出目×{S}ダメージ',async x=>{await hit(x.v*x.S)},{prov:1}),
+}},
+{g:'九鬼水軍組',n:'ウミカド',ex:1,ty:'みず',dice:'1d20(フラジャイル)',hp:140,ps:'毎ターン開始時、パーティのみずタイプのキャラの数だけd6のサブダイスを得る',
+ hooks:{turnStart(){const n=B.party.filter(ci=>(CH[ci].ty||'').includes('みず')).length;for(let k=0;k<n;k++)gainDie(6)}},
+ cards:{
+ '♠':C(1,D(1,'10以上のダイス1個',d=>d.v>=10),'d10のダイスを{S}個得る（バトル中）',async x=>{for(let k=0;k<Math.max(1,Math.round(x.S));k++)addPoolDie({s:10})}),
+ '♥':C(8,D(1,'ダイス1個'),'出目×{S}ダメージ。破棄されたダイス1個を手元に戻す',async x=>{await hit(x.v*x.S);const p=B.exiledDice.pop();if(p){B.pool.push(p);pushTray(rollFrom(p));log(`d${p.s}が戻った`)}}),
+ '♦':C(20,ANY('最大値が違うダイス好きな数',{ok:ds=>new Set(ds.map(d=>d.s)).size===ds.length}),'アタック{S}を得てから、個数×{S}ダメージ',async x=>{atk(x.S);await hit(x.n*x.S)}),
+ '♣':C(5,D(1,'みずタイプのキャラのダイス1個',d=>d.o>=0&&(CH[d.o].ty||'').includes('みず')),'残りの手札全てにアイヴィを付与してソウル＋＋',async x=>{others(x).forEach(c=>{c.ivy=true;soulUp(c,2,1)});log('手札全てにアイヴィ＋ソウル＋＋')}),
+}},
+{g:'九鬼水軍組',n:'エアイレル',ex:1,ty:'かぜ',dice:'1d10',hp:160,ps:'ダイスの最大値が上がるたびブロック10',
+ hooks:{maxUp(){B.p.block+=10}},
+ cards:{
+ '♠':C(2,D(3,'ダイス3個'),'置いたダイス全ての最大値を＋{S}（バトル中）。手元に残っているダイスは全て破棄',async x=>{x.ds.forEach(d=>setMax(d,d.s+Math.round(x.S)));tray().slice().forEach(destroyDie)}),
+ '♥':C(100,D(1,'ダイス1個'),'{S}ダメージを2回与え、ターンを強制終了する',async x=>{await hit(x.S,{hits:2});B.forceEnd=true}),
+ '♦':C(null,D(1,'5以上のダイス1個',d=>d.v>=5),'山札の上から5枚を見て、好きな2枚を手札に加える',async x=>{await lookTop(5,2)}),
+ '♣':C(null,D(1,'ダイス1個'),'山札の「ダイス1個」で使うカード1枚を捨て札に送り、このダイスを置いたものとして発動する',async x=>{const l=B.draw.filter(c=>{const n=def(c).nd;return n&&n.n===1&&!n.die&&!n.coin&&!n.coinHeads&&!n.token&&!n.orCoin&&!n.ok&&!n.dyn});const [c]=await chooseCards(l,1,'発動するカード',1);if(c){B.draw.splice(B.draw.indexOf(c),1);B.disc.push(c);log('山札から発動：'+cname(c));await def(c).fx({...x,c,ci:c.ci,S:effS(c,x.ds)})}}),
+}},
+// ---------- 銀河連邦組 ----------
+{g:'銀河連邦組',n:'ノビシロ',ty:'ほのお／かくとう',dice:'5d3',hp:100,ps:'バトル開始時の手持ちのダイスが11個以上なら、ターン開始時に追加で2枚ドロー',
+ cards:{
+ '♠':C(20,STR(3),'{S}ダメージ。その後このカードを2枚複製して山札に加える',async x=>{await hit(x.S);for(let k=0;k<2;k++)addToDraw(mkCard(x.ci,'♠',{gen:true}))}),
+ '♥':C(10,ANY('合計8以上',{sumGE:8}),'手持ちのダイスの数×{S}ダメージ',async x=>{await hit(tray().length*x.S)}),
+ '♦':C(30,D(1,'ダイス1個'),'置いたダイスを破棄して、出目×{S}ダメージ',async x=>{destroyDie(x.ds[0]);await hit(x.v*x.S)}),
+ '♣':C(null,D(1,'最大値3のダイス1個',d=>d.s===3),'山札か捨て札から♥カードを1枚手札に加え、1枚引く',async x=>{await searchTo('both',1,'♥カードを手札へ',c=>c.s==='♥');await drawN(1)}),
+}},
+{g:'銀河連邦組',n:'かっちゃん',ty:'むし／かみなり',dice:'5d3',hp:95,ps:'カードまたはダイスが破棄されるたびにアタック15を得る',
+ hooks:{destroy(){B.p.atk+=15}},
+ cards:{
+ '♠':C(45,Z(5),'相手の最大HPの{S}%のダメージ',async x=>{hitPctMax(x.S)}),
+ '♥':C(25,{n:2,ok:ds=>isZoro(ds)||isStairs(ds),txt:'ゾロ目か階段2個'},'置いたダイスを破棄し、合計×{S}ダメージ。捨て札のカード全てをソウル＋',async x=>{x.ds.forEach(destroyDie);await hit(x.sum*x.S);B.disc.forEach(c=>soulUp(c,1,1));log('捨て札全てソウル＋')}),
+ '♦':C(2,D(1,'ダイス1個'),'置いたダイスを破棄し、{S}枚引く',async x=>{destroyDie(x.ds[0]);await drawN(Math.round(x.S))},{prov:1}),
+ '♣':C(10,D(1,'2のダイス1個',d=>d.v===2),'（このバトルで破棄された数＋1）×{S}ダメージ',async x=>{await hit((B.exile.length+B.exiledDice.length+1)*x.S)},{prov:1}),
+}},
+{g:'銀河連邦組',n:'シェモス',ty:'だいち／ノーマル',dice:'4d3',hp:100,ps:'バトル中2度まで、破棄されたダイスかカード1つを手元・手札に戻せる（ボタン）',
+ abil:{label:'破棄から戻す',can:()=>(B.once.shemos||0)<2&&(B.exile.length||B.exiledDice.length),run:async()=>{const items=[...B.exile.map(c=>({c})),...B.exiledDice.map(p=>({p}))];const [it]=await choose(items,{min:1,max:1,title:'戻すもの',html:o=>o.c?cardHTML(o.c,'mini'):`<div class="part die">d${o.p.s}</div>`});if(!it)return;B.once.shemos=(B.once.shemos||0)+1;if(it.c){B.exile.splice(B.exile.indexOf(it.c),1);B.hand.push(it.c)}else{B.exiledDice.splice(B.exiledDice.indexOf(it.p),1);B.pool.push(it.p);B.tray.push(rollFrom(it.p))}}},
+ cards:{
+ '♠':C(0,{min:2,max:30,manual:1,stairs:1,txt:'階段2個以上'},'手札を2枚以上破棄し、破棄した枚数が最大値のダイスを1個得る（バトル中）',async x=>{const ch=await chooseHand(x,99,'破棄するカード（2枚以上）',2);if(ch.length>=2){ch.forEach(exileCard);gainDie(ch.length,{pool:1})}}),
+ '♥':C(0,Z(3),'残ったダイスと同じ出目のサブダイスを全て生成',async x=>{tray().slice().forEach(d=>gainDie(d.s,{v:d.v}))}),
+ '♦':C(8,D(1,'3のダイス1個',d=>d.v===3),'破棄されたカード・ダイス1つにつき{S}ダメージ',async x=>{await hit((B.exile.length+B.exiledDice.length)*x.S)},{prov:1}),
+ '♣':C(5,D(1,'ダイス1個'),'出目×{S}のブロック',async x=>{block(x.v*x.S)},{prov:1}),
+}},
+{g:'銀河連邦組',n:'サクマル',ty:'かくとう',dice:'4d3',hp:120,ps:'カードまたはダイスが破棄されるたびにカウンター5を得る',
+ hooks:{destroy(){B.p.counter+=5}},
+ cards:{
+ '♠':C(80,{min:2,max:30,manual:1,stairs:1,txt:'階段2個以上'},'カウンター{S}を得る',async x=>{counter(x.S)}),
+ '♥':C(15,Z(2),'置いたダイスを破棄し、カウンター{S}×個数',async x=>{x.ds.forEach(destroyDie);counter(x.S*x.n)},{prov:1}),
+ '♦':C(6,D(1,'ダイス1個'),'出目×{S}のブロック',async x=>{block(x.v*x.S)},{prov:1}),
+ '♣':C(12,D(1,'3のダイス1個',d=>d.v===3),'{S}＋カウンターの半分のダメージ',async x=>{await hit(x.S+B.p.counter/2)},{prov:1}),
+}},
+{g:'銀河連邦組',n:'ホウムラ',ex:1,ty:'かぜ／ほのお',dice:'4d3',hp:50,ps:'サブダイスでないダイスを使うたび、d3のサブダイスを1個得る',
+ hooks:{cardUsed(o){if(o&&o.x)o.x.ds.filter(d=>!d.sub).forEach(()=>gainDie(3))}},
+ cards:{
+ '♠':C(350,{min:5,max:30,manual:1,txt:'ダイス5個以上'},'{S}ダメージ＋火傷10。手元のダイスが10個以下なら自分も同じダメージと火傷10',async x=>HOMU(x,'burn',10)),
+ '♥':C(200,{min:3,max:30,manual:1,txt:'ダイス3個以上'},'{S}ダメージ＋毒10。手元のダイスが5個以下なら自分も同じダメージと毒10',async x=>HOMU(x,'poison',5)),
+ '♦':C(200,{min:2,max:30,manual:1,die:d=>d.v<=2,txt:'2以下のダイス2個以上'},'{S}ダメージ＋裂傷10。手元のダイスが5個以下なら自分も同じダメージと裂傷10',async x=>HOMU(x,'lacer',5)),
+ '♣':C(200,{min:3,max:30,manual:1,die:d=>d.sub,txt:'サブダイス3個以上'},'{S}ダメージ＋脆弱10。手元のダイスが5個以下なら自分も同じダメージと脆弱10',async x=>HOMU(x,'vuln',5)),
+}},
+{g:'銀河連邦組',n:'艦長',ex:1,ty:'ビースト',dice:'1d3+1d8+1d10+1d15',hp:90,ps:'各ターン終了時、最大値が他のどのダイスとも一致しないダイスを全て失う',
+ hooks:{endTurn(){const l=B.pool.filter(p=>!p.coin);const lost=l.filter(p=>l.filter(q=>q.s===p.s).length===1);lost.forEach(p=>{B.pool.splice(B.pool.indexOf(p),1);B.exiledDice.push(p)});if(lost.length)log(`艦長：ダイス${lost.length}個を失った`)}},
+ cards:{
+ '♠':C(0,D(1,'ダイス1個'),'手元のダイス3個につき1枚引く',async x=>{await drawN(Math.floor(tray().length/3))}),
+ '♥':C(8,D(1,'ダイス1個'),'出目×{S}ダメージの後、手元のダイス3個につき1枚引く',async x=>{await hit(x.v*x.S);await drawN(Math.floor(tray().length/3))}),
+ '♦':C(4,D(1,'ダイス1個'),'手元のダイスの数だけ{S}ダメージの攻撃',async x=>{const n=tray().length;if(n)await hit(x.S,{hits:n});else log('ダイスが無い')}),
+ '♣':C(0,D(1,'ダイス1個'),'手元のダイス3個につき1枚引く',async x=>{await drawN(Math.floor(tray().length/3))}),
+}},
+// ---------- 旧財閥組 ----------
+{g:'旧財閥組',n:'ニーナ',ty:'やいば／かくとう',dice:'1d3',hp:115,ps:'バトル開始時のダイスの数に応じて与えるダメージが上がる（8個以下×1.2／6個以下×1.35／4個以下×1.5）',
+ cards:{
+ '♠':C(0,{n:2,die:d=>d.v===3,txt:'3のダイス2個'},'アタックが1以下なら永続アタック＋1。2以上ならアタックの半分だけ永続アタックを得る',async x=>{const a=curAtk();const g=a<=1?1:Math.floor(a/2);B.permAtk+=g;floatAt(pEl(),'永続アタック+'+g,'#ff9b6b')}),
+ '♥':C(0,ANY('好きな数'),'置いたダイスを全て最大値にして手元に戻す',async x=>{x.ds.forEach(d=>returnDie(d,d.s))}),
+ '♦':C(0,D(1,'2以下のダイス1個',d=>d.v<=2),'d3を1個獲得（バトル中）し、出目12のd12サブダイスを得る',async x=>{gainDie(3,{pool:1});gainDie(12,{v:12})}),
+ '♣':C(0,D(3,'ダイス3個'),'（20−出目の合計）のアタックを得る',async x=>{atk(Math.max(0,20-x.sum))}),
+}},
+{g:'旧財閥組',n:'ラピス',ty:'きかい／サイコ',dice:'1d3',hp:115,ps:'フラジャイルのカードを使うたび1枚引く',pprov:1,
+ hooks:{cardUsed(o){if(o.c.fragile)drawN(1)}},
+ cards:{
+ '♠':C(0,D(1,'3のダイス1個',d=>d.v===3),'他の手札1枚を複製し、d3を1個得る（バトル中）',async x=>{const [c]=await chooseHand(x,1,'複製するカード');if(c)copyCard(c);gainDie(3,{pool:1})}),
+ '♥':C(0,D(4,'3以下のダイス4個',d=>d.v<=3),'出目3のサブダイスを6個得て、4枚引く',async x=>{for(let k=0;k<6;k++)gainDie(3,{v:3});await drawN(4)}),
+ '♦':C(0,ANY('好きな数'),'置いたダイスを全て複製して手元に加える。フラジャイル',async x=>{x.ds.forEach(d=>{returnDie(d);gainDie(d.s,{v:d.v})})},{fragile:1}),
+ '♣':C(0,ANY('好きな数'),'置いたダイスを全て複製して手元に加える。フラジャイル',async x=>{x.ds.forEach(d=>{returnDie(d);gainDie(d.s,{v:d.v})})},{fragile:1}),
+}},
+{g:'旧財閥組',n:'べるつむり',ty:'かぜ／むし',dice:'1d3',hp:115,ps:'ターン開始時、手札が6枚以上ならアタック＋5',pprov:1,
+ hooks:{afterDraw(){if(B.hand.length>=6)B.p.atk+=5}},
+ cards:{
+ '♠':C(1,ANY('3のダイス好きな数',{die:d=>d.v===3}),'手札の数×置いたダイスの数だけ、{S}ダメージの攻撃',async x=>{await hit(x.S,{hits:Math.max(1,B.hand.length*x.n)})}),
+ '♥':C(20,{n:1,orCoin:1,txt:'コインかダイス1個'},'相手に弱体{S}。置いたものを破棄',async x=>{weakE(x.S);x.ds.forEach(destroyDie);x.coins.forEach(c=>{B.pool=B.pool.filter(p=>p.pid!==c.pid);emit('destroy',{})})}),
+ '♦':C(2,D(1,'最大値3で出目3のダイス1個',d=>d.s===3&&d.v===3),'{S}枚引く',async x=>{await drawN(Math.round(x.S))}),
+ '♣':C(null,D(1,'3のダイス1個',d=>d.v===3),'♠カードが出るまで山札をめくり、めくったカードを全て手札に加える',async x=>{while(B.draw.length){const c=B.draw.pop();B.hand.push(c);emit('searchAdd',c);if(c.s==='♠')break}}),
+}},
+{g:'旧財閥組',n:'ヤスナ',ty:'やいば',dice:'1d3',hp:115,ps:'ターン開始時、ブロック10',pprov:1,
+ hooks:{turnStart(){B.p.block+=10}},
+ cards:{
+ '♠':C(50,D(5,'d3のダイス5個',d=>d.s===3),'HPを{S}%回復し、回復した値だけ相手にダメージ',async x=>{const h=healP(G.maxhp*x.S/100);await hit(h,{noAtk:1})}),
+ '♥':C(3,D(1,'ダイス1個'),'コインが{S}枚以上なら不発。{S}×10ダメージを与え、コインを1枚得る',async x=>{if(coinsHeld()>=x.S){log('不発');return}await hit(x.S*10);gainCoin(1)}),
+ '♦':C(10,{n:1,coinOpt:1,die:d=>d.s<=5,manual:1,txt:'コイン0〜1枚＋最大値5以下のダイス'},'出目×{S}のブロック。表コインを置いたら次のターンまで手札に残る',async x=>{block(x.v*x.S);if(x.coins[0]&&x.coins[0].v)x.c.keepNext=1}),
+ '♣':C(0,D(2,'2以下のダイス2個',d=>d.v<=2),'山札の全てのカードをソウル＋',async x=>{B.draw.forEach(c=>soulUp(c,1,1));log('山札全てソウル＋')}),
+}},
+{g:'旧財閥組',n:'ロクセイ',ex:1,ty:'ほのお／サイコ',dice:'4d3',hp:100,ps:'1ターンに1度、手元のダイス1個を最大値にできる（ボタン）',
+ abil:{label:'ダイスを最大値に',can:()=>B.once.roku!==B.turn&&tray().some(d=>d.v<d.s),run:async()=>{const l=tray().filter(d=>d.v<d.s);const [d]=await chooseDice(l,1,'最大値にするダイス',1);if(!d)return;B.once.roku=B.turn;d.v=d.s;emit('dieChange',d);log('ロクセイ：ダイスを最大値に')}},
+ cards:{
+ '♠':C(0,D(1,'ダイス1個'),'山札のカード1枚を選び、出目の合計を1としてその効果を使う',async x=>ROKU(x,'draw',1)),
+ '♥':C(0,D(1,'ダイス1個'),'捨て札のカード1枚を選び、出目の合計を1としてその効果を使う',async x=>ROKU(x,'disc',1)),
+ '♦':C(0,D(1,'ダイス1個'),'山札のカード1枚を選び、出目の合計を1としてその効果を使う',async x=>ROKU(x,'draw',1)),
+ '♣':C(0,D(3,'3のダイス3個',d=>d.v===3),'手札のカード1枚を選び、出目の合計を15としてその効果を使う',async x=>ROKU(x,'hand',15)),
+}},
+{g:'旧財閥組',n:'ヨイチ',ex:1,ty:'ゴースト',dice:'5d6',hp:60,ps:'特定の目を要求するカード（「3のダイス」など）には、1か3のダイスも置ける',
+ cards:{
+ '♠':C(0,D(1,'2のダイス1個',d=>d.v===2),'このターン、攻撃するたびアタック＋5。その後、山札から♠以外のカード1枚を手札に加える。フラジャイル',async x=>{B.yoichi=true;log('このターン、攻撃するたびアタック＋5');await searchTo('draw',1,'♠以外のカードを手札へ',c=>c.s!=='♠')},{fragile:1}),
+ '♥':C(8,D(1,'2のダイス1個',d=>d.v===2),'{S}ダメージ×5回',async x=>{await hit(x.S,{hits:5})}),
+ '♦':C(0,D(1,'4のダイス1個',d=>d.v===4),'出目の枚数引き、その後山札か捨て札から♠カード1枚を手札に加える',async x=>{await drawN(x.v);await searchTo('both',1,'♠カードを手札へ',c=>c.s==='♠')}),
+ '♣':C(0,D(2,'4のダイス2個',d=>d.v===4),'HPを半分払い、手元のダイスを全て複製する（バトル中残る）。フラジャイル',async x=>{hurtP(B.p.hp/2,false);tray().slice().forEach(d=>{const p=addPoolDie({s:d.s,ivy:d.ivy,dirty:d.dirty,fragile:d.fragile},true);pushTray({...rollFrom(p),v:d.v})})},{fragile:1}),
+}},
+// ---------- 妖怪組 ----------
+{g:'妖怪組',n:'まらどる',ty:'ビースト',dice:'3d6',hp:120,ps:'与えるダメージが（100＋150÷(捨て札の枚数＋3)）%になる（捨て札0枚で1.5倍）',
+ cards:{
+ '♠':C(0,D(1,'ダイス1個'),'手元のダイスを全て振り直す（前の目以上が保証される）',async x=>{tray().forEach(d=>{d.v=Math.max(d.v,rollV(d.s,d.dirty));d.rr=1})}),
+ '♥':C(100,D(2,'ダイス2個'),'合計の{S}%のブロック',async x=>{block(x.sum*x.S/100)},{sumRef:1}),
+ '♦':C(30,Z(2),'カウンター{S}を得る',async x=>{counter(x.S)}),
+ '♣':C(0,D(1,'3以下のダイス1個',d=>d.v<=3),'アタック100÷（捨て札の枚数＋1）を得る',async x=>{atk(100/(B.disc.length+1))}),
+}},
+{g:'妖怪組',n:'ミオジャ',ty:'こおり／ほのお',dice:'1d6',hp:105,ps:'ターン開始時、捨て札3枚につきアタック＋1',pprov:1,
+ hooks:{turnStart(){B.p.atk+=Math.floor(B.disc.length/3)}},
+ cards:{
+ '♠':C(100,{dyn:()=>Math.min(8,B?B.disc.length+1:1),txt:'ダイス（捨て札の枚数＋1）個'},'（捨て札＋1）×{S}ダメージ。山札2枚を捨て札へ。最大値のダイスがあれば次のターンも手札に残る',async x=>{await hit((B.disc.length+1)*x.S);mill(2);if(x.ds.some(d=>d.v===d.s))x.c.keepNext=1}),
+ '♥':C(60,D(1,'ダイス1個'),'捨て札のカードを2枚まで破棄できる',async x=>{const ch=await chooseCards(B.disc.slice(),2,'破棄する捨て札');ch.forEach(exileCard)}),
+ '♦':C(2,D(1,'ダイス1個'),'山札{S}枚を捨て札へ送り、1枚引く',async x=>{mill(Math.round(x.S));await drawN(1)},{prov:1}),
+ '♣':C(5,D(1,'偶数のダイス1個',d=>d.v%2===0),'山札の枚数×{S}ダメージ',async x=>{await hit(B.draw.length*x.S)}),
+}},
+{g:'妖怪組',n:'トオオモ',ty:'だいち／かくとう',dice:'2d3',hp:125,ps:'ターン開始時、捨て札が5枚以上ならアタック＋5',pprov:1,
+ hooks:{turnStart(){if(B.disc.length>=5)B.p.atk+=5}},
+ cards:{
+ '♠':C(18,ANY('合計10以上',{sumGE:10}),'次に使うカードのダメージを（合計×{S}×0.01）倍にする',async x=>{B.nextMult=x.sum*x.S/100;log(`次のカード×${fmt(B.nextMult)}`)},{sumRef:1}),
+ '♥':C(null,D(1,'4以上のダイス1個',d=>d.v>=4),'破棄されたカード1枚を手札に加える',async x=>{const [c]=await chooseCards(B.exile.slice(),1,'手札に戻すカード',1);if(c){B.exile.splice(B.exile.indexOf(c),1);B.hand.push(c)}}),
+ '♦':C(0,D(2,'ダイス2個'),'次のターン開始時、捨て札を全て山札に戻す',async x=>{B.discBack=true;log('次のターン開始時に捨て札が山札に戻る')}),
+ '♣':C(10,Z(2),'合計×{S}ダメージ',async x=>{await hit(x.sum*x.S)},{prov:1,sumRef:1}),
+}},
+{g:'妖怪組',n:'ハイロリ',ty:'ほのお／ゴースト',dice:'2d4',hp:120,ps:'カードを破棄するたびブロック6',pprov:1,
+ hooks:{destroy(o){if(o&&o.card)B.p.block+=6}},
+ cards:{
+ '♠':C(4,D(1,'ダイス1個'),'捨て札のカードを{S}枚まで破棄できる。その後、手札を好きな枚数捨ててよい',async x=>{const a=await chooseCards(B.disc.slice(),Math.round(x.S),'破棄する捨て札');a.forEach(exileCard);const b=await chooseHand(x,99,'捨てる手札',0);b.forEach(c=>{B.hand.splice(B.hand.indexOf(c),1);B.disc.push(c)})}),
+ '♥':C(5,D(2,'ダイス2個'),'山札{S}枚を捨て札へ',async x=>{mill(Math.round(x.S))},{prov:1}),
+ '♦':C(8,D(1,'偶数のダイス1個',d=>d.v%2===0),'出目×{S}ダメージ',async x=>{await hit(x.v*x.S)},{prov:1}),
+ '♣':C(null,D(1,'2以下のダイス1個',d=>d.v<=2),'捨て札のカード1枚を手札に戻し、残りの捨て札を全て山札に戻す',async x=>{await searchTo('disc',1,'手札に戻すカード');B.draw=shuffle([...B.draw,...B.disc]);B.disc=[]}),
+}},
+{g:'妖怪組',n:'シグレ',ex:1,ty:'かみなり／ジョーカー',dice:'2d3',hp:100,ps:'ブロックかアタックを得るたび、カウンター6を得る',
+ cards:{
+ '♠':C(25,Z(2),'{S}ダメージ。その後相手のHPが50%以上なら、山札から♠カード1枚を手札に加える',async x=>{await hit(x.S);fixTgt();const e=B.en[B.tgt];if(e&&e.hp>=e.max/2)await searchTo('draw',1,'♠カードを手札へ',c=>c.s==='♠')}),
+ '♥':C(null,D(3,'2のダイス3個',d=>d.v===2),'捨て札を全て山札に戻し、戻した枚数分のアタックを得る',async x=>{const n=B.disc.length;B.draw=shuffle([...B.draw,...B.disc]);B.disc=[];if(n)atk(n)}),
+ '♦':C(null,D(1,'ダイス1個'),'手元のダイスを全てサブダイスとして複製する。次のターン開始時、全てのダイスがダーティになる。フラジャイル',async x=>{tray().slice().forEach(d=>gainDie(d.s,{v:d.v,ivy:d.ivy,dirty:d.dirty}));B.dirtyNext=true},{fragile:1}),
+ '♣':C(50,D(2,'2のダイス2個',d=>d.v===2),'HPが最大HPの{S}%以下なら、現在HPの{S}%回復する',async x=>{if(B.p.hp<=G.maxhp*x.S/100)healP(B.p.hp*x.S/100);else log('HPが多いので不発')}),
+}},
+{g:'妖怪組',n:'チェキリ',ex:1,ty:'やいば／ゴースト',dice:'1d10',hp:85,ps:'相手の攻撃以外のダメージでHPが0になっても、バトル中1度だけHP50%で復活する',
+ cards:{
+ '♠':C(null,D(4,'ダイス4個'),'アイヴィのサブダイスを得る。出目は1・3・5・7・9が2個ずつ（d10）。フラジャイル',async x=>{[1,3,5,7,9].forEach(v=>{gainDie(10,{v,ivy:1});gainDie(10,{v,ivy:1})})},{fragile:1}),
+ '♥':C(150,ANY('好きな数'),'合計の{S}%ダメージ',async x=>{await hit(x.sum*x.S/100)},{sumRef:1}),
+ '♦':C(null,D(4,'ダイス4個'),'3枚引く',async x=>{await drawN(3)}),
+ '♣':C(null,D(4,'ダイス4個'),'捨て札を好きな数手札に加える。手札のカード全てに、このターンの間ターミネートを付ける',async x=>{await searchTo('disc',99,'手札に加える捨て札');B.hand.forEach(c=>c.termTurn=true);log('手札全てにターミネート')}),
+}},
+// ---------- 監獄組 ----------
+{g:'監獄組',n:'クオン',ty:'サイコ',dice:'2d5',hp:100,ps:'ターン開始時、手札の監獄1枚につきブロック8',pprov:1,
+ hooks:{afterDraw(){B.p.block+=8*B.hand.filter(isPrison).length}},
+ cards:{
+ '♠':C(3,D(4,'最大値が奇数のダイス4個',d=>d.s%2===1),'山札に監獄を{S}枚加え、出目の合計×{S}×5ダメージ',async x=>{addPrison(Math.round(x.S));await hit(x.sum*x.S*5)},{sumRef:1}),
+ '♥':C(2,D(2,'2以下のダイス2個',d=>d.v<=2),'山札から♠カードを{S}枚手札に加える',async x=>{await searchTo('draw',x.S,'♠カードを手札へ',c=>c.s==='♠')}),
+ '♦':C(1,D(1,'1のダイス1個',d=>d.v===1),'10ダメージを与え、捨て札から♥カードを{S}枚手札に加える',async x=>{await hit(10);await searchTo('disc',x.S,'♥カードを手札へ',c=>c.s==='♥')}),
+ '♣':C(10,D(1,'奇数のダイス1個',d=>d.v%2===1),'出目×{S}ダメージ',async x=>{await hit(x.v*x.S)},{prov:1}),
+}},
+{g:'監獄組',n:'ハレイム',ty:'やいば／ショット',dice:'2d7',hp:95,ps:'監獄が破棄されるたびアタック＋3',pprov:1,
+ hooks:{destroy(o){if(o&&o.card&&isPrison(o.card))B.p.atk+=3}},
+ cards:{
+ '♠':C(30,Z(2),'他の手札を全て破棄し、1枚につき{S}ダメージ',async x=>{const l=others(x);l.forEach(exileCard);await hit(x.S,{hits:Math.max(1,l.length)})}),
+ '♥':C(0,STR(3),'手札・山札・捨て札の全ての監獄を、ハレイム♦に変えて山札に戻す',async x=>{let n=0;['hand','draw','disc'].forEach(p=>{const k=B[p].filter(isPrison);n+=k.length;B[p]=B[p].filter(c=>!isPrison(c))});for(let k=0;k<n;k++)B.draw.push(mkCard(x.ci,'♦',{gen:true}));B.draw=shuffle(B.draw);log(`監獄${n}枚がハレイム♦になり山札へ`)}),
+ '♦':C(8,D(1,'奇数のダイス1個',d=>d.v%2===1),'出目×{S}ダメージ。山札の同名カード1枚を手札に加え、出目7のサブダイスを1個得る',async x=>{await hit(x.v*x.S);const c=B.draw.find(c=>c.ci===x.ci&&c.s==='♦');if(c)toHandFrom(c,'draw');gainDie(7,{v:7})}),
+ '♣':C(10,D(1,'4以上のダイス1個',d=>d.v>=4),'{S}ダメージを与え、監獄を手札に加える',async x=>{await hit(x.S);addPrison(1,true)}),
+}},
+{g:'監獄組',n:'セツナ',ty:'みず',dice:'2d5',hp:105,ps:'監獄がデッキに加わるたび、d5のサブダイスを1個得る',pprov:1,
+ hooks:{prison(n){for(let k=0;k<n;k++)gainDie(5)}},
+ cards:{
+ '♠':C(3,D(1,'3以下のダイス1個',d=>d.v<=3),'山札に監獄を{S}枚加え、{S}＋1枚引く',async x=>{addPrison(Math.round(x.S));await drawN(Math.round(x.S)+1)}),
+ '♥':C(2,D(1,'最大値かつ奇数のダイス1個',d=>d.v===d.s&&d.v%2===1),'d5を{S}個追加する（サブダイス）',async x=>{for(let k=0;k<Math.round(x.S);k++)gainDie(5)}),
+ '♦':C(6,D(1,'ダイス1個'),'出目×{S}のブロック',async x=>{block(x.v*x.S)},{prov:1}),
+ '♣':C(null,D(1,'偶数のダイス1個',d=>d.v%2===0),'手札の監獄を1枚破棄し、2枚引く',async x=>{const p=B.hand.find(isPrison);if(p)exileCard(p);await drawN(2)},{prov:1}),
+}},
+{g:'監獄組',n:'クレハ',ty:'ショット',dice:'2d5',hp:100,ps:'同名カードを使うたびアタック＋2',pprov:1,
+ hooks:{cardUsed(o){const n=[...B.hand,...B.draw,...B.disc].filter(c=>c.ci===o.c.ci&&c.s===o.c.s).length;if(n)B.p.atk+=2}},
+ cards:{
+ '♠':C(10,{n:3,ok:ds=>ds.some(d=>d.v===5),txt:'5を含むダイス3個'},'相手全体に弱体{S}。手札に監獄があればそれを破棄して繰り返す',async x=>{weakE(x.S,1);let p;while((p=B.hand.find(isPrison))){exileCard(p);weakE(x.S,1);await hit(x.S,{all:1})}}),
+ '♥':C(10,D(1,'4以上のダイス1個',d=>d.v>=4),'デッキ中の「同名カードが存在するカード」の数だけ、{S}ダメージの攻撃',async x=>{const all=[...B.hand,...B.draw,...B.disc,x.c];const cnt={};all.forEach(c=>{const k=c.ci+c.s;cnt[k]=(cnt[k]||0)+1});const n=all.filter(c=>cnt[c.ci+c.s]>1).length;await hit(x.S,{hits:Math.max(1,n)})}),
+ '♦':C(15,Z(2),'合計×{S}ダメージ',async x=>{await hit(x.sum*x.S)},{prov:1,sumRef:1}),
+ '♣':C(null,D(1,'ダイス1個'),'手札1枚を複製する',async x=>{const [c]=await chooseHand(x,1,'複製するカード');if(c)copyCard(c)},{prov:1}),
+}},
+{g:'監獄組',n:'オドリコ',ex:1,ty:'ノーマル',dice:'1d11',hp:100,ps:'同名カードが手札に2枚以上あるとき、与えるダメージ1.5倍',
+ cards:{
+ '♠':C(2,D(1,'最大値が奇数のダイス1個',d=>d.s%2===1),'山札に監獄を{S}枚加え、最大HPの{S}×10%回復',async x=>{addPrison(Math.round(x.S));healP(G.maxhp*x.S/10)}),
+ '♥':C(null,D(2,'最大値が奇数のダイス2個',d=>d.s%2===1),'次のターンに最初に使うカードの威力を3倍にする',async x=>{B.nextTurnMult=3;log('次のターン最初のカード×3')}),
+ '♦':C(null,D(1,'最大値が奇数で出目1のダイス1個',d=>d.s%2===1&&d.v===1),'山札の上から5枚を見て、その5枚を複製して山札に入れるか、破棄するかを選ぶ',async x=>{const top=B.draw.slice(-5);if(!top.length)return;const [o]=await choose([{k:'dup'},{k:'del'}],{min:1,max:1,title:`山札の上${top.length}枚：${top.map(cname).join('・')}`,html:o=>o.k==='dup'?'<b>複製して山札へ</b>':'<b>破棄する</b>'});if(o&&o.k==='del')top.forEach(exileCard);else{top.forEach(c=>addToDraw(mkCard(c.ci,c.s,{gen:true,S:c.S})));log(`${top.length}枚を複製`)}}),
+ '♣':C(15,D(2,'ダイス2個'),'アタック15を得て、{S}ダメージの2回攻撃',async x=>{atk(15);await hit(x.S,{hits:2})}),
+}},
+{g:'監獄組',n:'ミーシャ',ex:1,ty:'みず／だいち',dice:'3d5',hp:220,ps:'監獄に「ダイス1個を置くと2枚引く」効果を付ける。ミーシャの♥♦♣は監獄',
+ cards:{
+ '♠':C(null,D(1,'ダイス1個'),'このターン、カードを引くか山札から手札に加えるたび、アタックとカウンターを10ずつ得る',async x=>{B.mishaTurn=true;log('ミーシャ：このターン、引くたびアタック・カウンター+10')}),
+ '♥':PRISON,'♦':PRISON,'♣':PRISON,
+}},
+// ---------- 八咫烏組 ----------
+{g:'八咫烏組',n:'ジャノメ',ty:'サイコ／どく',dice:'2d6',hp:100,ps:'アタック値と集中値（クリティカル）をお互いに加算する',
+ cards:{
+ '♠':C(0,D(3,'ダイス3個'),'置いたダイスを全て4にして手元に戻す',async x=>{x.ds.forEach(d=>returnDie(d,Math.min(4,d.s)))}),
+ '♥':C(10,Z(2),'アタック{S}を得る。1ターンに何度でも使える',async x=>{atk(x.S)},{multi:1}),
+ '♦':C(15,STR(2),'集中{S}を得る',async x=>{crit(x.S)},{prov:1}),
+ '♣':C(3,D(1,'ダイス1個'),'相手に毒（出目×{S}）',async x=>{poisonE(x.v*x.S)},{prov:1}),
+}},
+{g:'八咫烏組',n:'ホーミ',ty:'ゴースト',dice:'2d6',hp:90,ps:'HPが半分以下の時、ホーミのカードでの攻撃回数が1回増える',
+ cards:{
+ '♠':C(6,Z(2),'{S}ダメージ×3回攻撃',async x=>{await hit(x.S,{hits:homiHits(3)})}),
+ '♥':C(null,Z(3),'ホーミの攻撃回数を＋3回にする（バトル中）',async x=>{B.homiAdd=(B.homiAdd||0)+3}),
+ '♦':C(6,STR(2),'集中15を得て、{S}ダメージ×3回攻撃',async x=>{crit(15);await hit(x.S,{hits:homiHits(3)})}),
+ '♣':C(null,STR(3),'ホーミの攻撃回数を＋3回にする（バトル中）',async x=>{B.homiAdd=(B.homiAdd||0)+3}),
+}},
+{g:'八咫烏組',n:'ヤガミ',ty:'かくとう',dice:'1d4',hp:105,ps:'ターン終了時に手札を捨てるとき、捨てた枚数を最大値とするダイスを1個得る（バトル中ずっと残る）',
+ cards:{
+ '♠':C(200,ANY('合計10以上',{sumGE:10}),'合計の{S}%ダメージ＋2枚引く',async x=>{await hit(x.sum*x.S/100);await drawN(2)},{sumRef:1}),
+ '♥':C(200,ANY('合計10以上',{sumGE:10}),'合計の{S}%ダメージ＋アタック25を得る',async x=>{await hit(x.sum*x.S/100);atk(25)},{sumRef:1}),
+ '♦':C(20,ANY('合計10以上',{sumGE:10}),'カウンター{S}を得る＋2枚引く',async x=>{counter(x.S);await drawN(2)}),
+ '♣':C(20,ANY('合計10以上',{sumGE:10}),'カウンター{S}を得る＋サブダイス2d6を生成',async x=>{counter(x.S);gainDie(6);gainDie(6)}),
+}},
+{g:'八咫烏組',n:'アイリス',ty:'だいち／サイコ',dice:'2d20(アイヴィ＆ダーティ)+c1',hp:85,ps:'クリティカルが発生するたびブロック10',pprov:1,
+ cards:{
+ '♠':C(10,D(1,'5以上のダイス1個',d=>d.v>=5),'集中{S}を得て2枚引く',async x=>{crit(x.S);await drawN(2)}),
+ '♥':C(3,D(1,'ダイス1個'),'出目×{S}ダメージ',async x=>{await hit(x.v*x.S)},{prov:1}),
+ '♦':C(100,{n:2,zoro:1,coin:1,coinHeads:1,txt:'表コイン＋ゾロ目2個'},'集中{S}を得て、d6のサブダイスを3個追加',async x=>{crit(x.S);for(let k=0;k<3;k++)gainDie(6)}),
+ '♣':C(25,{min:2,max:30,manual:1,sumGE:10,txt:'2個以上・合計10以上'},'集中{S}を得る',async x=>{crit(x.S)}),
+}},
+{g:'八咫烏組',n:'デビル',ex:1,ty:'ノーマル',dice:'2d6',hp:40,ps:'',
+ cards:{
+ '♠':C(null,D(1,'ダイス1個'),'3枚引き、手元のダイスの出目を全て−2する（1未満にはならない）',async x=>DEVIL()),
+ '♥':C(null,D(1,'ダイス1個'),'3枚引き、手元のダイスの出目を全て−2する（1未満にはならない）',async x=>DEVIL()),
+ '♦':C(null,D(1,'ダイス1個'),'3枚引き、手元のダイスの出目を全て−2する（1未満にはならない）',async x=>DEVIL()),
+ '♣':C(null,{min:2,max:30,manual:1,zoro:1,txt:'ゾロ目2個以上'},'出目の合計のダメージの攻撃を、置いた数だけ行う',async x=>{await hit(x.sum,{hits:x.n})},{sumRef:1}),
+}},
+{g:'八咫烏組',n:'チャバシラ',ex:1,ty:'みず／ゴースト',dice:'1d20(ターミネート)',hp:110,ps:'ターミネートでターンが終わると、次のターンに2枚多く引く',pprov:1,
+ cards:{
+ '♠':C(20,Z(3),'ターミネート。カウンター{S}を得る。ターン最初のカードならさらにカウンター＋10',async x=>{counter(x.S+(B.cardsUsed===1?10:0))},{term:1}),
+ '♥':C(20,STR(3),'ターミネート。相手に火傷{S}。ターン最初のカードならさらに火傷＋5',async x=>{burnE(x.S+(B.cardsUsed===1?5:0))},{term:1}),
+ '♦':C(null,D(2,'最大値11以上のダイス2個',d=>d.s>=11),'ターミネート。手札1枚をソウル＃。ターン最初のカードならもう1枚',async x=>{const ch=await chooseHand(x,B.cardsUsed===1?2:1,'ソウル＃するカード',1);ch.forEach(c=>soulUp(c,4))},{term:1}),
+ '♣':C(20,D(2,'ダイス2個'),'ターミネート。次のターンに集中{S}を得る。ターン最初のカードならさらに＋{S}',async x=>{B.nextCrit=(B.nextCrit||0)+x.S*(B.cardsUsed===1?2:1);log('次のターン集中+'+fmt(B.nextCrit))},{term:1}),
+}},
+// ---------- 先生組 ----------
+{g:'先生組',n:'ヤイバラ',ty:'サイコ',dice:'2d6+2d2(アイヴィ)',hp:105,ps:'アイヴィダイスを使ったターン、相手の攻撃以外で受けるダメージを40%カット',
+ cards:{
+ '♠':C(10,D(1,'4以上のダイス1個',d=>d.v>=4),'出目×{S}ダメージ',async x=>{await hit(x.v*x.S)},{prov:1}),
+ '♥':C(3,D(2,'4以上のダイス2個',d=>d.v>=4),'合計×{S}回復',async x=>{healP(x.sum*x.S)},{prov:1}),
+ '♦':C(3,D(1,'4以上のダイス1個',d=>d.v>=4),'相手に毒（出目×{S}）',async x=>{poisonE(x.v*x.S)},{prov:1}),
+ '♣':C(4,ANY('合計5以上',{sumGE:5}),'合計×{S}ダメージ。アイヴィのd2を1個追加（バトル中）',async x=>{await hit(x.sum*x.S);gainDie(2,{pool:1,ivy:1})},{prov:1}),
+}},
+{g:'先生組',n:'ヒナツ',ty:'こおり／ビースト',dice:'1d6',hp:100,ps:'ターン開始のドローでフラジャイル・アイヴィ・ダーティのカードを引いたら、その枚数だけ追加ドロー',
+ cards:{
+ '♠':C(15,D(2,'最大値2のダイス2個',d=>d.s===2),'合計×{S}ダメージ（アイヴィ）',async x=>{await hit(x.sum*x.S)},{ivy:1,prov:1}),
+ '♥':C(6,ANY('ダイス1個以上'),'合計×{S}ダメージ（アイヴィ）',async x=>{await hit(x.sum*x.S)},{ivy:1,prov:1,sumRef:1}),
+ '♦':C(8,Z(2),'合計×{S}ダメージ（アイヴィ）',async x=>{await hit(x.sum*x.S)},{ivy:1,prov:1}),
+ '♣':C(null,D(2,'最大値8のダイス2個',d=>d.s===8),'手札とダイスを1つずつ選び、フラジャイル・アイヴィ・ダーティを解除',async x=>{const [c]=await chooseHand(x,1,'解除するカード',0);if(c)cleanse(c);const [d]=await chooseDice(tray(),1,'解除するダイス',0);if(d){d.ivy=d.dirty=d.fragile=false;const p=poolOf(d);if(p)p.ivy=p.dirty=p.fragile=false}}),
+}},
+{g:'先生組',n:'チナミダ',ty:'ほのお／やいば',dice:'1d6+2d8(アイヴィ)',hp:100,ps:'アイヴィダイスを使ったターン、相手の攻撃以外で受けるダメージを40%カット',
+ cards:{
+ '♠':C(25,D(1,'2以下のダイス1個',d=>d.v<=2),'{S}ダメージ',async x=>{await hit(x.S)},{prov:1}),
+ '♥':C(15,D(2,'2以下のダイス2個',d=>d.v<=2),'{S}回復',async x=>{healP(x.S)},{prov:1}),
+ '♦':C(8,D(1,'2以下のダイス1個',d=>d.v<=2),'相手に毒{S}',async x=>{poisonE(x.S)},{prov:1}),
+ '♣':C(30,{n:2,sumLE:4,txt:'合計4以下のダイス2個'},'{S}ダメージ',async x=>{await hit(x.S)},{prov:1}),
+}},
+{g:'先生組',n:'ココロ',ty:'ノーマル',dice:'1d6',hp:100,ps:'ターン開始時のドロー後、手札を1枚捨て札に送れる（ボタン）',
+ abil:{label:'手札を1枚捨てる',can:()=>B.once.kokoro!==B.turn&&B.hand.length,run:async()=>{const [c]=await chooseCards(B.hand.slice(),1,'捨てるカード');if(c){B.once.kokoro=B.turn;B.hand.splice(B.hand.indexOf(c),1);B.disc.push(c)}}},
+ cards:{
+ '♠':C(8,D(2,'最大値8のダイス2個',d=>d.s===8),'合計×{S}ダメージ（アイヴィ）',async x=>{await hit(x.sum*x.S)},{ivy:1,prov:1}),
+ '♥':C(6,ANY('ダイス1個以上'),'合計×{S}ダメージ（アイヴィ）',async x=>{await hit(x.sum*x.S)},{ivy:1,prov:1,sumRef:1}),
+ '♦':C(10,STR(2),'合計×{S}ダメージ（アイヴィ）',async x=>{await hit(x.sum*x.S)},{ivy:1,prov:1}),
+ '♣':C(null,D(2,'最大値2のダイス2個',d=>d.s===2),'手札とダイスを1つずつ選び、フラジャイル・アイヴィ・ダーティを解除',async x=>{const [c]=await chooseHand(x,1,'解除するカード',0);if(c)cleanse(c);const [d]=await chooseDice(tray(),1,'解除するダイス',0);if(d){d.ivy=d.dirty=d.fragile=false;const p=poolOf(d);if(p)p.ivy=p.dirty=p.fragile=false}}),
+}},
+{g:'先生組',n:'デモシカ',ex:1,ty:'かくとう',dice:'1d6+1d4',hp:100,hprov:1,ps:'自分がアイヴィで受けたダメージと同じだけ、敵全体にダメージを与える',
+ cards:{
+ '♠':C(8,{n:3,ok:ds=>new Set(ds.map(d=>d.s)).size===3,txt:'最大値が違うダイス3個'},'合計×{S}ダメージ。アイヴィ',async x=>{await hit(x.sum*x.S)},{ivy:1,prov:1,sumRef:1}),
+ '♥':C(12,STR(2),'合計×{S}ダメージ。アイヴィ',async x=>{await hit(x.sum*x.S)},{ivy:1,prov:1,sumRef:1}),
+ '♦':C(2,Z(2),'山札から好きなカード{S}枚を手札に加える。アイヴィ',async x=>{await searchTo('draw',x.S,'手札に加えるカード')},{ivy:1,prov:1}),
+ '♣':C(2,{n:3,sumGE:10,txt:'合計10以上のダイス3個'},'山札・捨て札から好きなカード{S}枚を手札に加え、1枚引く。アイヴィ',async x=>{await searchTo('both',x.S,'手札に加えるカード');await drawN(1)},{ivy:1,prov:1}),
+}},
+{g:'先生組',n:'ユカリ',ex:1,ty:'サイコ',dice:'3d8(アイヴィ)',hp:100,hprov:1,ps:'アイヴィのダイスを置いたカードを使うたび、ブロック5',pprov:1,
+ hooks:{cardUsed(o){if(o&&o.x&&o.x.ds.some(d=>d.ivy))B.p.block+=5}},
+ cards:{
+ '♠':C(6,ANY('アイヴィでないダイス1個以上',{die:d=>!d.ivy}),'手元のアイヴィダイスの出目の合計分のアタックを得てから、手札の枚数だけ{S}ダメージの攻撃',async x=>{const a=SUM(tray().filter(d=>d.ivy));if(a)atk(a);const n=B.hand.length;if(n)await hit(x.S,{hits:n})},{prov:1}),
+ '♥':C(null,ANY('ダイス1個以上'),'2枚引く',async x=>{await drawN(2)}),
+ '♦':C(null,ANY('ダイス1個以上'),'手札1枚をソウル＋',async x=>{const [c]=await chooseHand(x,1,'ソウル＋するカード');if(c)soulUp(c,1)}),
+ '♣':C(null,ANY('ダイス1個以上'),'手札1枚をソウル＋＋し、アイヴィにする',async x=>{const [c]=await chooseHand(x,1,'ソウル＋＋するカード');if(c){soulUp(c,2);c.ivy=true}}),
+}},
+// ---------- シスター組 ----------
+{g:'シスター組',n:'シグラス',ty:'ノーマル',dice:'1d8',hp:250,ps:'自分が弱体・毒・火傷・裂傷を受けているなら、ソウル値が「状態異常の数＋1」倍になる',
+ cards:{
+ '♠':C(18,D(2,'ダイス2個'),'自分に火傷5を受ける代わりに{S}ダメージ',async x=>{selfSt('burn',5);await hit(x.S)}),
+ '♥':C(18,D(2,'ダイス2個'),'自分に弱体10を受ける代わりに{S}ダメージ',async x=>{selfSt('weak',10);await hit(x.S)}),
+ '♦':C(18,D(2,'ダイス2個'),'自分に裂傷1を受ける代わりに{S}ダメージ',async x=>{selfSt('lacer',1);await hit(x.S)}),
+ '♣':C(18,D(2,'ダイス2個'),'自分に毒10を受ける代わりに{S}ダメージ',async x=>{selfSt('poison',10);await hit(x.S)}),
+}},
+{g:'シスター組',n:'コダマ',ty:'どく',dice:'2d5',hp:110,ps:'自分は状態異常でダメージを受けない',
+ cards:{
+ '♠':C(null,D(2,'4以下のダイス2個',d=>d.v<=4),'自分が受けている状態異常を相手にも全て付与する',async x=>{for(const k in B.p.st)enStatus(k,B.p.st[k].v)}),
+ '♥':C(4,D(1,'ダイス1個'),'出目×{S}ダメージ＋毒5。自分が毒なら2枚引く',async x=>{await hit(x.v*x.S);poisonE(5);if(stV(B.p,'poison'))await drawN(2)},{prov:1}),
+ '♦':C(4,D(1,'ダイス1個'),'出目×{S}ダメージ＋毒5。自分が毒なら置いたダイスを手元に戻す',async x=>{await hit(x.v*x.S);poisonE(5);if(stV(B.p,'poison'))x.ds.forEach(d=>returnDie(d))},{prov:1}),
+ '♣':C(4,D(1,'ダイス1個'),'出目×{S}ダメージ＋毒5。自分が火傷なら捨て札1枚を手札に戻す',async x=>{await hit(x.v*x.S);poisonE(5);if(stV(B.p,'burn'))await searchTo('disc',1,'手札に戻すカード')},{prov:1}),
+}},
+{g:'シスター組',n:'エリス',ty:'だいち',dice:'2d5',hp:105,ps:'状態異常の相手に与えるダメージは1.2倍',
+ cards:{
+ '♠':C(100,Z(2),'敵味方共に毒{S}',async x=>{poisonE(x.S,1);selfSt('poison',x.S)},{prov:1}),
+ '♥':C(10,STR(2),'敵味方共に火傷{S}',async x=>{burnE(x.S,1);selfSt('burn',x.S)},{prov:1}),
+ '♦':C(5,D(1,'ダイス1個'),'出目×{S}ダメージ',async x=>{await hit(x.v*x.S)},{prov:1}),
+ '♣':C(4,ANY('合計8以上',{sumGE:8}),'合計×{S}ダメージ',async x=>{await hit(x.sum*x.S)},{prov:1,sumRef:1}),
+}},
+{g:'シスター組',n:'ニセギク',ty:'サイコ',dice:'1d8',hp:100,ps:'自分が状態異常の時、手元のダイスの出目が＋1される',
+ cards:{
+ '♠':C(null,Z(2),'自分がかかっている状態異常の数だけ引く',async x=>{await drawN(statusCount(B.p)+(stV(B.p,'vuln')?1:0))}),
+ '♥':C(null,D(1,'5以上のダイス1個',d=>d.v>=5),'d6を1個増やす（バトル中）',async x=>{gainDie(6,{pool:1})}),
+ '♦':C(null,ANY('好きな数'),'合計6につきd6を1個得る（このターン）',async x=>{for(let k=0;k<Math.floor(x.sum/6);k++)gainDie(6)},{sumRef:1}),
+ '♣':C(6,D(1,'ダイス1個'),'出目×{S}ダメージ',async x=>{await hit(x.v*x.S)},{prov:1}),
+}},
+// ---------- 八幡組 ----------
+{g:'八幡組',n:'カグヤ',ty:'かみなり／きかい',dice:'2d6',hp:100,ps:'トークンを使うたびアタック＋5',pprov:1,
+ hooks:{cardUsed(o){if(o.x.tokens.length)B.p.atk+=5*o.x.tokens.length}},
+ cards:{
+ '♠':C(10,{n:3,token:1,txt:'トークン＋ダイス3個'},'出目の合計×{S}ダメージ',async x=>{await hit(x.sum*x.S)},{sumRef:1}),
+ '♥':C(10,Z(3),'トークンを{S}個獲得',async x=>{gainToken(Math.round(x.S))}),
+ '♦':C(1,D(1,'ダイス1個'),'トークンを{S}個獲得',async x=>{gainToken(Math.round(x.S))},{prov:1}),
+ '♣':C(8,{n:1,token:1,txt:'トークン＋ダイス1個'},'出目×{S}のブロック無視ダメージ',async x=>{await hit(x.v*x.S,{pierce:1})},{prov:1}),
+}},
+{g:'八幡組',n:'ミツハ',ty:'むし／だいち',dice:'2d6',hp:105,ps:'トークンを得るたびブロック3',pprov:1,
+ hooks:{token(n){B.p.block+=3*n}},
+ cards:{
+ '♠':C(3,{n:2,token:1,ok:ds=>ds.some(d=>d.v===d.s)&&ds.some(d=>d.v===1),txt:'トークン＋最大値のダイス＋1のダイス'},'相手のブロック・筋力を0にし、出目の合計×{S}ダメージ',async x=>{fixTgt();const e=B.en[B.tgt];e.block=0;e.str=0;await hit(x.sum*x.S)}),
+ '♥':C(1,STR(3),'トークンを{S}個獲得',async x=>{gainToken(Math.round(x.S))}),
+ '♦':C(null,D(1,'偶数のダイス1個',d=>d.v%2===0),'トークンを1個獲得',async x=>{gainToken(1)},{prov:1}),
+ '♣':C(4,D(2,'ダイス2個'),'合計×{S}のブロック',async x=>{block(x.sum*x.S)},{prov:1}),
+}},
+{g:'八幡組',n:'ララリーナ',ty:'きかい／だいち',dice:'1d6+1d4',hp:100,ps:'トークンを3個以上持っていると、合計値を参照する効果の合計＋3',pprov:1,
+ cards:{
+ '♠':C(1,{n:2,token:1,txt:'トークン＋ダイス2個'},'合計値を参照するカード{S}枚を、この合計で山札から発動する',async x=>{const l=B.draw.filter(c=>def(c).sumRef&&!isPrison(c));for(let k=0;k<Math.round(x.S)&&l.length;k++){const c=l.splice(rnd(l.length),1)[0];log('山札から発動：'+cname(c));await def(c).fx({...x,c,S:effS(c,x.ds)})}}),
+ '♥':C(1,D(2,'最大値のダイス2個',d=>d.v===d.s),'トークンを{S}個獲得',async x=>{gainToken(Math.round(x.S))}),
+ '♦':C(5,D(1,'ダイス1個'),'出目×{S}ダメージ',async x=>{await hit(x.v*x.S)},{prov:1}),
+ '♣':C(3,ANY('合計8以上',{sumGE:8}),'合計×{S}ダメージ',async x=>{await hit(x.sum*x.S)},{prov:1,sumRef:1}),
+}},
+{g:'八幡組',n:'ドラコ',ty:'ビースト／だいち',dice:'1d6+1d4+1d3',hp:105,ps:'毒の相手に与えるダメージ1.3倍',pprov:1,
+ cards:{
+ '♠':C(100,{n:3,token:1,zoro:1,txt:'トークン＋ゾロ目3個'},'出目の合計の{S}%の毒を相手に与える',async x=>{poisonE(x.sum*x.S/100*3)},{sumRef:1}),
+ '♥':C(12,ANY('ダイス1個以上'),'{S}ダメージ。相手が毒ならトークンを1個獲得',async x=>{fixTgt();const e=B.en[B.tgt];await hit(x.S);if(stV(e,'poison'))gainToken(1)}),
+ '♦':C(3,D(1,'ダイス1個'),'相手に毒（出目×{S}）',async x=>{poisonE(x.v*x.S)},{prov:1}),
+ '♣':C(null,Z(2),'トークンを1個獲得し、1枚引く',async x=>{gainToken(1);await drawN(1)},{prov:1}),
+}},
+// ---------- NATS組 ----------
+{g:'NATS組',n:'ヒスイ',ty:'みず／かぜ',dice:'1d9(ダーティ)',hp:100,ps:'山札が切れるたびに d12（ダーティ）を追加する',
+ cards:{
+ '♠':C(0,STR(2),'他の手札のダーティを全て解除する',async x=>{others(x).forEach(c=>c.dirty=false)}),
+ '♥':C(160,D(1,'ダーティなダイス1個',d=>d.dirty),'ダイスのダーティを解除し、{S}ダメージ',async x=>{const p=poolOf(x.ds[0]);if(p)p.dirty=false;await hit(x.S)},{dirty:1}),
+ '♦':C(500,Z(2),'出目の合計の{S}%ダメージ',async x=>{await hit(x.sum*x.S/100)},{dirty:1}),
+ '♣':C(100,D(1,'4以上のダイス1個',d=>d.v>=4),'出目×{S}%×10のダメージ。手札1枚のダーティを解除',async x=>{await hit(x.v*x.S/10);const [c]=await chooseHand(x,1,'ダーティを解除するカード',0);if(c)c.dirty=false}),
+}},
+{g:'NATS組',n:'テンソ',ty:'どく／だいち',dice:'2d9(ダーティ)',hp:100,ps:'ダーティなカードでダメージを与えるとき、相手に毒10を追加',
+ hooks:{cardUsed(o){if(o.c.dirty&&B.dealt)poisonE(10)}},
+ cards:{
+ '♠':C(200,STR(2),'他の手札1枚をダーティにして、{S}ダメージ',async x=>{const [c]=await chooseHand(x,1,'ダーティにするカード');if(c){c.dirty=true;await hit(x.S)}},{dirty:1}),
+ '♥':C(100,D(1,'5以上のダイス1個',d=>d.v>=5),'{S}ダメージ',async x=>{await hit(x.S)},{dirty:1}),
+ '♦':C(0,D(1,'4以下のダイス1個',d=>d.v<=4),'山札からダーティなカード1枚を手札に加える',async x=>{await searchTo('draw',1,'ダーティなカードを手札へ',c=>c.dirty)}),
+ '♣':C(50,D(1,'4以下のダイス1個',d=>d.v<=4),'{S}ダメージを2回',async x=>{await hit(x.S,{hits:2})},{dirty:1}),
+}},
+{g:'NATS組',n:'オサカベ',ty:'ゴースト',dice:'1d9(ダーティ)',hp:100,ps:'ダイスで4が出るたびに、アタック＋2',
+ hooks:{turnStart(){B.p.atk+=2*tray().filter(d=>d.v===4).length}},
+ cards:{
+ '♠':C(30,{min:2,max:30,manual:1,stairs:1,txt:'階段2個以上'},'置いたダイスの数だけ{S}ダメージの攻撃',async x=>{await hit(x.S,{hits:x.n})},{dirty:1}),
+ '♥':C(20,D(1,'4のダイス1個',d=>d.v===4),'{S}ダメージ',async x=>{await hit(x.S)},{prov:1}),
+ '♦':C(null,D(1,'ダイス1個'),'置いたダイスを振り直して戻す',async x=>{const d=x.ds[0];d.rr=1;returnDie(d,rollV(d.s,d.dirty));if(d.v===4)B.p.atk+=2},{prov:1}),
+ '♣':C(10,D(1,'ダーティなダイス1個',d=>d.dirty),'ダイスのダーティを解除し、アタック{S}を得る',async x=>{const p=poolOf(x.ds[0]);if(p)p.dirty=false;atk(x.S)},{prov:1}),
+}},
+{g:'NATS組',n:'マシロ',ty:'ゴースト／ほのお',dice:'1d9(ダーティ)',hp:100,ps:'ダーティを解除するたびアタック＋5（カード使用時に判定）',pprov:1,
+ hooks:{cardUsed(o){if(['ヒスイ','オサカベ','ヒナツ','ココロ'].includes(CH[o.c.ci].n))B.p.atk+=5}},
+ cards:{
+ '♠':C(0,D(1,'ダーティなダイス1個',d=>d.dirty),'置いたダイスと手札のダーティなカード1枚を破棄し、アタック50を得る',async x=>{destroyDie(x.ds[0]);const l=others(x).filter(c=>c.dirty);if(l.length){const [c]=await chooseCards(l,1,'破棄するダーティカード',1);if(c)exileCard(c)}atk(50)}),
+ '♥':C(null,D(2,'ダーティなダイス2個',d=>d.dirty),'ダーティなd6を2個、普通のd6を2個得る（このターン）',async x=>{gainDie(6,{dirty:1});gainDie(6,{dirty:1});gainDie(6);gainDie(6)}),
+ '♦':C(null,{n:2,ok:ds=>ds.some(d=>d.v<=4)&&ds.some(d=>d.v>=5),txt:'4以下のダイス＋5以上のダイス'},'カードを3枚引く',async x=>{await drawN(3)}),
+ '♣':C(8,D(1,'ダイス1個'),'出目×{S}ダメージ',async x=>{await hit(x.v*x.S)},{prov:1}),
+}},
+// ---------- AlbatrOz ----------
+{g:'AlbatrOz',n:'アルハ',ty:'やいば／かぜ',dice:'1d6+1d4',hp:100,ps:'バトル開始時に存在しなかったダイスが手元に追加されるたびにアタック5を得る',
+ hooks:{newDie(){B.p.atk+=5}},
+ cards:{
+ '♠':C(null,ANY('合計がちょうど18',{sumEQ:18}),'追加ターンを得る。その後アルハ♥を手札に生成',async x=>{B.extraTurn=true;genCard(x.ci,'♥',{fragile:true})}),
+ '♥':C(6,D(1,'2以上のダイス1個',d=>d.v>=2),'出目×{S}ダメージ。アルハ♦を手札に生成',async x=>{await hit(x.v*x.S);genCard(x.ci,'♦',{fragile:true})}),
+ '♦':C(6,D(1,'2以上のダイス1個',d=>d.v>=2),'出目×{S}ダメージ。アルハ♣を手札に生成',async x=>{await hit(x.v*x.S);genCard(x.ci,'♣',{fragile:true})}),
+ '♣':C(6,D(1,'2以上のダイス1個',d=>d.v>=2),'出目×{S}ダメージ。アルハ♠を手札に生成',async x=>{await hit(x.v*x.S);genCard(x.ci,'♠',{fragile:true})}),
+}},
+{g:'AlbatrOz',n:'ドロシー',ty:'どく／みず',dice:'1d4',hp:100,ps:'手札にカードが生成されるたびに d2 のサブダイスを生成する',
+ hooks:{gen(){gainDie(2)}},
+ cards:{
+ '♠':C(6,ANY('1のダイス好きな数',{die:d=>d.v===1}),'置いたダイスと同じ数だけ d{S} を得る（このターン）',async x=>{for(let k=0;k<x.n;k++)gainDie(Math.round(x.S))}),
+ '♥':C(50,D(1,'4以上のダイス1個',d=>d.v>=4),'アタックを{S}%増やす',async x=>{atk(curAtk()*x.S/100)}),
+ '♦':C(0,Z(2),'このバトル中の攻撃は全て全体攻撃になる',async x=>{B.allAoE=true}),
+ '♣':C(null,D(1,'ダイス1個'),'ランダムな手札1枚の複製を生成',async x=>{const l=others(x);if(l.length)copyCard(pick(l))},{prov:1}),
+}},
+{g:'AlbatrOz',n:'ヴィーコ',ty:'かぜ／ジョーカー',dice:'2d6',hp:100,ps:'ダイスの出目を変えるたびブロック2',pprov:1,
+ hooks:{dieChange(){B.p.block+=2}},
+ cards:{
+ '♠':C(0,ANY('好きな数'),'置いたダイスの目を全て＋1して戻す。1が含まれていればこのターンもう一度使える',async x=>{const one=x.ds.some(d=>d.v===1);x.ds.forEach(d=>returnDie(d,Math.min(d.s,d.v+1)));if(one)x.c.stay=true}),
+ '♥':C(null,D(1,'最大値でないダイス1個',d=>d.v<d.s),'置いたダイスを最大値にして戻す',async x=>{returnDie(x.ds[0],x.ds[0].s)},{prov:1}),
+ '♦':C(8,Z(2),'合計×{S}ダメージ',async x=>{await hit(x.sum*x.S)},{prov:1,sumRef:1}),
+ '♣':C(null,D(2,'ダイス2個'),'2個の出目を合計したダイス1個にして戻す（このターン）',async x=>{gainDie(Math.max(x.sum,2),{v:x.sum})},{prov:1}),
+}},
+{g:'AlbatrOz',n:'ミモリ',ty:'きかい',dice:'2d4',hp:100,ps:'バトル開始時に存在しなかったダイスが手元に追加されるたびにブロック5を得る',
+ hooks:{newDie(){B.p.block+=5}},
+ cards:{
+ '♠':C(150,D(2,'ダイス2個'),'合計×{S}×0.01ダメージ。手元の全てのダイスの出目を6にする（最大値が足りなければ最大値も上がる）',async x=>{await hit(x.sum*x.S/100);tray().forEach(d=>{if(d.s<6)setMax(d,Math.max(3,d.s));d.v=Math.min(6,Math.max(d.s,3));if(d.s<d.v)setMax(d,d.v);emit('dieChange',d)})}),
+ '♥':C(5,D(1,'ダイス1個'),'出目×{S}のブロック',async x=>{block(x.v*x.S)},{prov:1}),
+ '♦':C(15,D(1,'6のダイス1個',d=>d.v===6),'出目×{S}ダメージ',async x=>{await hit(x.v*x.S)},{prov:1}),
+ '♣':C(null,D(1,'ダイス1個'),'d4のサブダイスを得て、1枚引く',async x=>{gainDie(4);await drawN(1)},{prov:1}),
+}},
+// ---------- 炭酸組 ----------
+{g:'炭酸組',n:'ホタルビ',ty:'むし／ジョーカー',dice:'2d6',hp:100,ps:'ターン開始時に全てのダイスの最大値と出目が＋1される',
+ hooks:{turnStart(){tray().forEach(d=>{setMax(d,d.s+1);d.v=Math.min(d.s,d.v+1)})}},
+ cards:{
+ '♠':C(1,STR(2),'エナジーを{S}個得る',async x=>{gainEnergy(Math.round(x.S))}),
+ '♥':C(1,D(2,'4以上のダイス2個',d=>d.v>=4),'手札{S}枚をソウル＋＋',async x=>{const ch=await chooseHand(x,Math.round(x.S),'ソウル＋＋するカード');ch.forEach(c=>soulUp(c,2))}),
+ '♦':C(1,Z(2),'手札の枚数だけ{S}ダメージの攻撃',async x=>{await hit(x.S,{hits:Math.max(1,B.hand.length)})}),
+ '♣':C(null,D(1,'ダイス1個'),'1枚引く',async x=>{await drawN(1)},{prov:1}),
+}},
+{g:'炭酸組',n:'マサキ',ty:'やいば',dice:'1d6+1d4',hp:105,ps:'ターン終了時に全てのダイスの最大値が−1され（最小2）、減った分の合計だけ次のターンのアタックを得る',
+ hooks:{endTurn(){let r=0;B.pool.forEach(p=>{if(!p.coin&&p.s>2){p.s--;r++}});if(r){B.carryAtk=(B.carryAtk||0)+r;log(`マサキ：次のターンのアタック＋${r}`)}}},
+ cards:{
+ '♠':C(1,Z(2),'エナジーを{S}個得る',async x=>{gainEnergy(Math.round(x.S))}),
+ '♥':C(200,ANY('好きな数'),'出目の合計の{S}%ダメージの攻撃を、置いた2以下のダイスの数だけ行う',async x=>{const n=x.ds.filter(d=>d.v<=2).length;if(n)await hit(x.sum*x.S/100,{hits:n})},{sumRef:1}),
+ '♦':C(4,D(1,'2以下のダイス1個',d=>d.v<=2),'置いたダイスの最大値を＋{S}（バトル中）',async x=>{setMax(x.ds[0],x.ds[0].s+Math.round(x.S))}),
+ '♣':C(200,ANY('好きな数'),'出目の合計の{S}%のアタックを得る',async x=>{atk(x.sum*x.S/100)},{sumRef:1}),
+}},
+{g:'炭酸組',n:'フラシキ',ty:'むし／ゴースト',dice:'0d6',hp:105,ps:'ターン開始ごとに d6 が1個ずつ増えていく',
+ hooks:{turnStart(){addPoolDie({s:6,o:-1})}},
+ cards:{
+ '♠':C(2,D(1,'ダイス1個'),'山札の上から出目の枚数を見て、好きな{S}枚を手札に加える。フラジャイル（エナジーがあれば破棄されない）',async x=>{await lookTop(x.v,Math.round(x.S))},{fragile:1,energySave:1}),
+ '♥':C(10,Z(2),'合計×{S}ダメージ。フラジャイル（エナジーで回避）',async x=>{await hit(x.sum*x.S)},{fragile:1,energySave:1,prov:1}),
+ '♦':C(1,D(1,'4以上のダイス1個',d=>d.v>=4),'エナジーを{S}個得る。フラジャイル（エナジーで回避）',async x=>{gainEnergy(Math.round(x.S))},{fragile:1,energySave:1,prov:1}),
+ '♣':C(3,ANY('合計10以上',{sumGE:10}),'合計×{S}ダメージ',async x=>{await hit(x.sum*x.S)},{prov:1,sumRef:1}),
+}},
+{g:'炭酸組',n:'ヒバシラ',ty:'ほのお／こおり',dice:'4d6',hp:100,ps:'ターン終了ごとにダイスが1個ずつランダムに無くなり、無くなったダイスの最大値分のブロックを得る',
+ hooks:{endTurn(){const l=B.pool.filter(p=>!p.coin);if(l.length>1){const p=pick(l);B.pool.splice(B.pool.indexOf(p),1);B.p.block+=p.s;log(`ヒバシラ：d${p.s}が消えてブロック＋${p.s}`)}}},
+ cards:{
+ '♠':C(3,D(2,'ダイス2個'),'d6を{S}個得る（バトル中）。フラジャイル（エナジーで回避）',async x=>{for(let k=0;k<Math.round(x.S);k++)gainDie(6,{pool:1})},{fragile:1,energySave:1}),
+ '♥':C(6,D(2,'ダイス2個'),'合計×{S}ダメージ。フラジャイル（エナジーで回避）',async x=>{await hit(x.sum*x.S)},{fragile:1,energySave:1,prov:1,sumRef:1}),
+ '♦':C(4,Z(2),'敵全体に合計×{S}ダメージ。フラジャイル（エナジーで回避）',async x=>{await hit(x.sum*x.S,{all:1})},{fragile:1,energySave:1,prov:1,sumRef:1}),
+ '♣':C(10,D(1,'ダイス1個'),'相手に火傷{S}。フラジャイル（エナジーで回避）',async x=>{burnE(x.S)},{fragile:1,energySave:1,prov:1}),
+}},
+// ---------- 盗聴組 ----------
+{g:'盗聴組',n:'ナゾコ',ty:'ショット／むし',dice:'3d6',hp:100,ps:'1ターンに6枚目以降のカードを引くたびブロック3',pprov:1,
+ cards:{
+ '♠':C(100,D(1,'ダイス1個'),'引くたびに、手元のダイスの出目合計の{S}%ダメージ。ダイスを置くと山札に戻る',async x=>{x.c.toDraw=true},{onDraw:async c=>{const s=SUM(tray());hitOne((fixTgt(),B.tgt),s*effS(c)/100,{noAtk:1});log(`ナゾコ♠：${R1(s*effS(c)/100)}ダメージ`)}}),
+ '♥':C(null,D(1,'サブダイス1個',d=>d.sub),'2枚引く',async x=>{await drawN(2)},{prov:1}),
+ '♦':C(8,D(1,'4以上のサブダイス1個',d=>d.sub&&d.v>=4),'出目×{S}ダメージ',async x=>{await hit(x.v*x.S)},{prov:1}),
+ '♣':C(null,D(1,'ダイス1個'),'捨て札を全て山札に戻してシャッフル',async x=>{B.draw=shuffle([...B.draw,...B.disc]);B.disc=[]},{prov:1}),
+}},
+{g:'盗聴組',n:'スイ',ty:'ゴースト',dice:'0d4',hp:100,ps:'バトル開始時のダイスが8個以下なら、ターン開始時にサブダイス 2d6 を得る',
+ hooks:{turnStart(){if(B.startDice<=8){gainDie(6);gainDie(6)}}},
+ cards:{
+ '♠':C(0,Z(2),'山札を見て、出目の合計の枚数までカードを破棄できる',async x=>{const ch=await chooseCards(B.draw.slice(),x.sum,'破棄するカード（山札）');ch.forEach(exileCard)}),
+ '♥':C(null,D(1,'3以上のダイス1個',d=>d.v>=3),'このターン与えたダメージは自分の回復にもなる。フラジャイル（エナジーで回避）',async x=>{B.lifesteal=true},{fragile:1,energySave:1}),
+ '♦':C(10,{n:1,ok:ds=>ds[0].v===B.hand.length,txt:'手札の枚数と同じ出目のダイス1個'},'出目×{S}ダメージの攻撃後、エナジーを1個得る',async x=>{await hit(x.v*x.S);gainEnergy(1)},{prov:1}),
+ '♣':C(null,D(1,'サブダイス1個',d=>d.sub),'1枚引く',async x=>{await drawN(1)},{prov:1}),
+}},
+{g:'盗聴組',n:'コガラシ',ty:'どく／やいば',dice:'3d6',hp:100,ps:'毒の敵がいると、カードを引くたびアタック＋1',pprov:1,
+ hooks:{searchAdd(){if(B.en.some(e=>stV(e,'poison')))B.p.atk+=1}},
+ cards:{
+ '♠':C(5,D(1,'ダイス1個'),'引くたびに、相手の最大HPの{S}%ダメージ＋毒5。ダイスを置くと山札に戻る',async x=>{x.c.toDraw=true},{onDraw:async c=>{fixTgt();const e=B.en[B.tgt];if(!e)return;hitOne(B.tgt,e.max*effS(c)/100,{noAtk:1});addSt(e,'poison',5);log('コガラシ♠：引いた時の攻撃')}}),
+ '♥':C(null,D(1,'サブダイス1個',d=>d.sub),'2枚引く',async x=>{await drawN(2)},{prov:1}),
+ '♦':C(3,D(1,'4以上のサブダイス1個',d=>d.sub&&d.v>=4),'相手に毒（出目×{S}）',async x=>{poisonE(x.v*x.S)},{prov:1}),
+ '♣':C(null,D(1,'2以下のダイス1個',d=>d.v<=2),'1枚引いて、d6のサブダイスを得る',async x=>{await drawN(1);gainDie(6)},{prov:1}),
+}},
+{g:'盗聴組',n:'スズメ',ty:'どく／かぜ',dice:'0d4',hp:100,ps:'バトル開始時のダイスが8個以下なら、ターン開始時にサブダイス 2d6 を得る',
+ hooks:{turnStart(){if(B.startDice<=8){gainDie(6);gainDie(6)}}},
+ cards:{
+ '♠':C(2,D(2,'ダイス2個'),'{S}枚引く。1ターンに何度でも使える',async x=>{await drawN(Math.round(x.S))},{multi:1}),
+ '♥':C(1,{n:3,distinct:1,txt:'出目が違うダイス3個'},'トークンを{S}個得る',async x=>{gainToken(Math.round(x.S))}),
+ '♦':C(null,{n:2,zoro:1,token:1,txt:'トークン＋ゾロ目2個'},'山札の残りを全て引く',async x=>{await drawN(B.draw.length)}),
+ '♣':C(null,{n:0,token:1,txt:'トークン1個'},'1枚引く',async x=>{await drawN(1)},{prov:1}),
+}},
+// ---------- 経営陣 ----------
+{g:'経営陣',n:'ハル',ty:'かくとう',dice:'2d8',hp:200,ps:'パーティの次のキャラの固有能力を無効にし、そのキャラのカードのソウル値を1.1倍にする',
+ cards:{
+ '♠':C(3,ANY('好きな数'),'合計×{S}ダメージ＋2枚引く',async x=>{await hit(x.sum*x.S);await drawN(2)},{prov:1,sumRef:1}),
+ '♥':C(10,STR(3),'手元のダイスの数×{S}ダメージ＋2枚引く',async x=>{await hit(tray().length*x.S+x.S);await drawN(2)},{prov:1}),
+ '♦':C(15,Z(2),'{S}ダメージ＋手札1枚を複製',async x=>{await hit(x.S);const [c]=await chooseHand(x,1,'複製するカード');if(c)copyCard(c)},{prov:1}),
+ '♣':C(10,STR(2),'{S}ダメージ＋捨て札2枚を手札に戻す',async x=>{await hit(x.S);await searchTo('disc',2,'手札に戻すカード')},{prov:1}),
+}},
+{g:'経営陣',n:'アーシエル',ty:'',dice:'5d2',hp:50,ps:'1の目が出たダイスは使用できない',
+ cards:{
+ '♠':C(null,Z(3),'手札1枚をソウル＃＋最大HPの40%回復',async x=>{const [c]=await chooseHand(x,1,'ソウル＃するカード');if(c)soulUp(c,4);healP(G.maxhp*.4)}),
+ '♥':C(null,STR(2),'手札1枚をソウル＃',async x=>{const [c]=await chooseHand(x,1,'ソウル＃するカード');if(c)soulUp(c,4)}),
+ '♦':C(null,D(3,'最大値4以下のダイス3個',d=>d.s<=4),'d15を1個獲得（バトル中。このターンから使える）',async x=>{addPoolDie({s:15})}),
+ '♣':C(100,D(1,'3以下のダイス1個',d=>d.v<=3),'{S}ダメージ＋手札1枚を破棄',async x=>{await hit(x.S);const [c]=await chooseHand(x,1,'破棄するカード',1);if(c)exileCard(c)}),
+}},
+{g:'経営陣',n:'クロア',ty:'',dice:'1d15',hp:50,ps:'最大値が出たダイスは使用できない',
+ cards:{
+ '♠':C(null,D(1,'9以上のダイス1個',d=>d.v>=9),'手札1枚をソウル＃＋カウンター40を得る',async x=>{const [c]=await chooseHand(x,1,'ソウル＃するカード');if(c)soulUp(c,4);counter(40)}),
+ '♥':C(null,D(2,'7以上のダイス2個',d=>d.v>=7),'手札1枚をソウル＃',async x=>{const [c]=await chooseHand(x,1,'ソウル＃するカード');if(c)soulUp(c,4)}),
+ '♦':C(null,D(1,'最大値10以上のダイス1個',d=>d.s>=10),'d2を2個獲得（バトル中。このターンから使える）',async x=>{addPoolDie({s:2});addPoolDie({s:2})}),
+ '♣':C(80,D(1,'最大値と出目が7以上のダイス1個',d=>d.s>=7&&d.v>=7),'{S}ダメージ＋監獄を手札に加える',async x=>{await hit(x.S);addPrison(1,true)}),
+}},
+{g:'経営陣',n:'ギナミス',ty:'',dice:'2d6',hp:210,ps:'パーティの前のキャラの固有能力を無効にし、そのキャラのカードのソウル値を1.1倍にする',
+ cards:{
+ '♠':C(100,D(1,'ダイス1個'),'最大値の2乗の{S}%ダメージ＋2枚引く',async x=>{await hit(x.ds[0].s*x.ds[0].s*x.S/100);await drawN(2)}),
+ '♥':C(80,{n:3,sumLE:4,txt:'合計4以下のダイス3個'},'{S}ダメージ＋2枚引く',async x=>{await hit(x.S);await drawN(2)}),
+ '♦':C(null,ANY('合計10以上',{sumGE:10}),'山札の上から5枚をめくり、2枚を手札に加える',async x=>{await lookTop(5,2)}),
+ '♣':C(6,D(1,'ダイス1個'),'出目×{S}ダメージ',async x=>{await hit(x.v*x.S)},{prov:1}),
+}},
+// ---------- 稟議組 ----------
+{g:'稟議組',n:'コスモス',ty:'ゴースト／かくとう',dice:'6d10(フラジャイル)',hp:65,ps:'フラジャイルのカードを使うたびアタック＋5',pprov:1,
+ hooks:{cardUsed(o){if(o.c.fragile)B.p.atk+=5}},
+ cards:{
+ '♠':C(5,D(1,'ダイス1個'),'相手全体に最大HPの（出目×{S}）%ダメージ。このカードと、このターン使ったカードは全て破棄。ターンの最初にしか使えない',async x=>{hitPctMax(x.v*x.S,{all:1});x.c.exileNow=true;B.usedThisTurn.filter(c=>c!==x.c).forEach(c=>{if(B.disc.includes(c))exileCard(c)})},{first:1}),
+ '♥':C(8,D(1,'ダイス1個'),'出目×{S}ダメージ＋山札から1枚手札に加える。フラジャイル',async x=>{await hit(x.v*x.S);await searchTo('draw',1,'手札に加えるカード')},{fragile:1,prov:1}),
+ '♦':C(4,ANY('好きな数'),'合計×{S}ダメージ。フラジャイル',async x=>{await hit(x.sum*x.S)},{fragile:1,prov:1,sumRef:1}),
+ '♣':C(6,ANY('合計15以上',{sumGE:15}),'合計×{S}ダメージ。フラジャイル',async x=>{await hit(x.sum*x.S)},{fragile:1,prov:1,sumRef:1}),
+}},
+{g:'稟議組',n:'いとし',ty:'ショット／ノーマル',dice:'1d6',hp:100,ps:'毎ターン開始時、破棄されたカード3枚につき1枚を、破棄されたカードから手札に加える',
+ cards:{
+ '♠':C(8,D(1,'ダイス1個'),'破棄されたカードの枚数だけ{S}ダメージの攻撃',async x=>{if(B.exile.length)await hit(x.S,{hits:B.exile.length});else log('破棄されたカードが無い')}),
+ '♥':C(0,D(1,'ダイス1個'),'他のカード1枚を選び、フラジャイルを与えてソウル＋＋',async x=>{const [c]=await chooseHand(x,1,'フラジャイル＋ソウル＋＋するカード');if(c){c.fragile=true;soulUp(c,2)}},{prov:1}),
+ '♦':C(null,{min:1,max:3,manual:1,die:d=>d.fragile,txt:'フラジャイルなダイス3個まで'},'同じ最大値・個数のフラジャイルでないダイスに変換する',async x=>{x.ds.forEach(d=>{d.fragile=false;returnDie(d);const p=poolOf(d)||B.exiledDice.find(p=>p.pid===d.pid);if(p){p.fragile=false;if(!B.pool.includes(p)){B.exiledDice.splice(B.exiledDice.indexOf(p),1);B.pool.push(p)}}})}),
+ '♣':C(10,Z(2),'合計×{S}ダメージ。手札のフラジャイルを全て解除',async x=>{await hit(x.sum*x.S);others(x).forEach(c=>c.fragile=false)},{prov:1}),
+}},
+{g:'稟議組',n:'オミアシ',ty:'ゴースト／どく',dice:'6d10(フラジャイル)',hp:65,ps:'フラジャイルのダイスを使うたび、相手に毒2',pprov:1,
+ hooks:{cardUsed(o){const n=o.x.ds.filter(d=>d.fragile).length;if(n)poisonE(2*n)}},
+ cards:{
+ '♠':C(5,D(1,'ダイス1個'),'山札・捨て札から好きなカード2枚を手札に加え、d10のサブダイスを{S}個得る。このカードと、このターン使ったカードは全て破棄。ターンの最初にしか使えない',async x=>{await searchTo('both',2,'手札に加えるカード');for(let k=0;k<Math.round(x.S);k++)gainDie(10);x.c.exileNow=true;B.usedThisTurn.filter(c=>c!==x.c).forEach(c=>{if(B.disc.includes(c))exileCard(c)})},{first:1}),
+ '♥':C(8,D(1,'ダイス1個'),'出目×{S}ダメージ＋山札から1枚手札に加える。フラジャイル',async x=>{await hit(x.v*x.S);await searchTo('draw',1,'手札に加えるカード')},{fragile:1,prov:1}),
+ '♦':C(6,D(1,'ダイス1個'),'出目×{S}ダメージ＋その半分回復。フラジャイル',async x=>{const d=await hit(x.v*x.S);healP(d/2)},{fragile:1,prov:1}),
+ '♣':C(5,ANY('合計15以上',{sumGE:15}),'合計×{S}ダメージ。フラジャイル',async x=>{await hit(x.sum*x.S)},{fragile:1,prov:1,sumRef:1}),
+}},
+{g:'稟議組',n:'カバネ',ty:'やいば',dice:'2d3',hp:105,ps:'手札とダイスのフラジャイル1つにつき、与えるダメージ＋2%',
+ cards:{
+ '♠':C(2,D(1,'ダイス1個'),'破棄されたカードを1枚手札に加える。出目が3以上なら{S}枚まで',async x=>{const n=x.v>=3?Math.round(x.S):1;const ch=await chooseCards(B.exile.slice(),n,'手札に戻すカード');ch.forEach(c=>{B.exile.splice(B.exile.indexOf(c),1);B.hand.push(c)})}),
+ '♥':C(0,D(1,'ダイス1個'),'手札を1枚残して全て破棄し、残した1枚をソウル＃',async x=>{const [k]=await chooseHand(x,1,'残すカード（ソウル＃）');others(x).filter(c=>c!==k).forEach(exileCard);if(k)soulUp(k,4)},{prov:1}),
+ '♦':C(null,{min:1,max:3,manual:1,die:d=>d.fragile,txt:'フラジャイルなダイス3個まで'},'同じ最大値・個数のフラジャイルでないダイスに変換する',async x=>{x.ds.forEach(d=>{d.fragile=false;returnDie(d);const p=poolOf(d)||B.exiledDice.find(p=>p.pid===d.pid);if(p){p.fragile=false;if(!B.pool.includes(p)){B.exiledDice.splice(B.exiledDice.indexOf(p),1);B.pool.push(p)}}})}),
+ '♣':C(6,ANY('合計25以上',{sumGE:25}),'合計×{S}の大ダメージ',async x=>{await hit(x.sum*x.S)},{sumRef:1}),
+}},
+// ---------- フェス組 ----------
+{g:'フェス組',n:'キダリイ',ty:'きかい／むし',dice:'1d6',hp:95,ps:'パーティの次のキャラのデッキ投入枚数を2倍にする',
+ cards:{
+ '♠':C(5,D(1,'奇数のダイス1個',d=>d.v%2===1),'山札の枚数×{S}ダメージ。その後、山札から♠カードを1枚手札に加える',async x=>{await hit(B.draw.length*x.S);await searchTo('draw',1,'♠カードを手札へ',c=>c.s==='♠')}),
+ '♥':C(5,D(1,'奇数のダイス1個',d=>d.v%2===1),'山札の枚数×{S}ダメージ。その後、捨て札から♥カードを1枚手札に加える',async x=>{await hit(B.draw.length*x.S);await searchTo('disc',1,'♥カードを手札へ',c=>c.s==='♥')}),
+ '♦':C(2,D(1,'偶数のダイス1個',d=>d.v%2===0),'{S}枚引く',async x=>{await drawN(Math.round(x.S))},{prov:1}),
+ '♣':C(4,D(1,'ダイス1個'),'出目×{S}のブロック',async x=>{block(x.v*x.S)},{prov:1}),
+}},
+{g:'フェス組',n:'モエウタ',ty:'ほのお／むし',dice:'1d6',hp:95,ps:'パーティの次のキャラのデッキ投入枚数を2倍にする',
+ cards:{
+ '♠':C(5,D(1,'偶数のダイス1個',d=>d.v%2===0),'捨て札の枚数×{S}ダメージ。その後、捨て札から♠カードを1枚手札に加える',async x=>{await hit(B.disc.length*x.S);await searchTo('disc',1,'♠カードを手札へ',c=>c.s==='♠')}),
+ '♥':C(5,D(1,'偶数のダイス1個',d=>d.v%2===0),'捨て札の枚数×{S}ダメージ。その後、山札から♥カードを1枚手札に加える',async x=>{await hit(B.disc.length*x.S);await searchTo('draw',1,'♥カードを手札へ',c=>c.s==='♥')}),
+ '♦':C(3,D(1,'奇数のダイス1個',d=>d.v%2===1),'山札{S}枚を捨て札へ',async x=>{mill(Math.round(x.S))},{prov:1}),
+ '♣':C(3,D(1,'ダイス1個'),'出目×{S}回復',async x=>{healP(x.v*x.S)},{prov:1}),
+}},
+{g:'フェス組',n:'クライネ',ty:'サイコ／ジョーカー',dice:'2d6',hp:100,ps:'パーティの次のキャラのデッキ投入枚数を2倍にする',
+ cards:{
+ '♠':C(5,Z(2),'手札を全て捨てて{S}枚引く。途中で山札が尽きたら自分に50ダメージ',async x=>{others(x).forEach(c=>{B.hand.splice(B.hand.indexOf(c),1);B.disc.push(c)});const n=Math.round(x.S);const short=B.draw.length<n;await drawN(n);if(short){hurtP(50,false);log('山札が尽きた：50ダメージ')}}),
+ '♥':C(1,D(1,'4以上のダイス1個',d=>d.v>=4),'捨て札のカード{S}枚を手札に加える',async x=>{await searchTo('disc',x.S,'手札に加えるカード')}),
+ '♦':C(5,STR(2),'合計×{S}ダメージ',async x=>{await hit(x.sum*x.S)},{prov:1,sumRef:1}),
+ '♣':C(null,D(1,'ダイス1個'),'1枚引く',async x=>{await drawN(1)},{prov:1}),
+}},
+{g:'フェス組',n:'ワダイチ',ty:'きかい／ノーマル',dice:'2d6',hp:100,ps:'パーティの先頭のキャラのデッキ投入枚数を2倍にする',
+ cards:{
+ '♠':C(15,Z(2),'このターン使ったダイスを復活させ、全てのダイスを振り直す。その後、捨て札が{S}枚以上なら自分に50ダメージ',async x=>{B.usedDice.forEach(d=>{if(!B.tray.includes(d))B.tray.push(d)});B.usedDice=[];tray().forEach(d=>{d.v=rollV(d.s,d.dirty);d.rr=1});if(B.disc.length>=x.S){hurtP(50,false);log('ワダイチ：50ダメージ')}}),
+ '♥':C(0,Z(3),'♠〜♣から1つ選び、そのマークのカードを山札から全て手札に加える。残りの山札は全て捨て札へ',async x=>{const [s]=await choose(SUITS,{min:1,max:1,title:'マークを選ぶ',html:s=>`<div style="font-size:40px;color:${SUITC[s]}">${s}</div>`});const l=B.draw.filter(c=>c.s===s);l.forEach(c=>toHandFrom(c,'draw'));B.disc.push(...B.draw);B.draw=[]}),
+ '♦':C(5,D(1,'ダイス1個'),'出目×{S}ダメージ',async x=>{await hit(x.v*x.S)},{prov:1}),
+ '♣':C(4,D(2,'ダイス2個'),'合計×{S}のブロック',async x=>{block(x.sum*x.S)},{prov:1}),
+}},
+// ---------- ブレーメン ----------
+{g:'ブレーメン',n:'コネット',ty:'やいば／かみなり',dice:'1d6+2d4',hp:90,ps:'ターン終了時、このターン生成したサブダイスの数×20ダメージを敵全体に与える',
+ cards:{
+ '♠':C(3,ANY('合計5以上',{sumGE:5}),'合計×{S}ダメージ、2枚引き、2d6のサブダイスを生成',async x=>{await hit(x.sum*x.S);await drawN(2);gainDie(6);gainDie(6)},{sumRef:1}),
+ '♥':C(null,D(1,'ダイス1個'),'出目を＋2して手元に戻す',async x=>{returnDie(x.ds[0],Math.min(x.ds[0].s,x.v+2))}),
+ '♦':C(null,Z(2),'d4のサブダイスを2個生成し、1枚引く',async x=>{gainDie(4);gainDie(4);await drawN(1)},{prov:1}),
+ '♣':C(5,D(2,'サブダイス2個',d=>d.sub),'合計×{S}ダメージ',async x=>{await hit(x.sum*x.S)},{prov:1}),
+}},
+{g:'ブレーメン',n:'ローラ',ty:'どく／ビースト',dice:'3d4',hp:90,ps:'パーティの前のキャラのカードは、バトル開始時に手札に必ず入る',
+ cards:{
+ '♠':C(2,ANY('合計5以上',{sumGE:5}),'相手に毒（合計×{S}）、2枚引き、d10のサブダイスを生成',async x=>{poisonE(x.sum*x.S);await drawN(2);gainDie(10)},{sumRef:1}),
+ '♥':C(null,{n:2,distinct:1,txt:'出目が違うダイス2個'},'2個とも出目を＋1して手元に戻す',async x=>{x.ds.forEach(d=>returnDie(d,Math.min(d.s,d.v+1)))}),
+ '♦':C(3,D(1,'サブダイス1個',d=>d.sub),'相手に毒（出目×{S}）',async x=>{poisonE(x.v*x.S)},{prov:1}),
+ '♣':C(4,D(1,'ダイス1個'),'出目×{S}のブロック',async x=>{block(x.v*x.S)},{prov:1}),
+}},
+{g:'ブレーメン',n:'チトセ',ty:'かくとう',dice:'1d6',hp:95,ps:'サブダイスを使うたびアタック＋1',pprov:1,
+ hooks:{cardUsed(o){const n=o.x.ds.filter(d=>d.sub).length;B.p.atk+=n}},
+ cards:{
+ '♠':C(20,ANY('合計5以上',{sumGE:5}),'相手に弱体{S}、2枚引き、2d6のサブダイスを生成',async x=>{weakE(x.S);await drawN(2);gainDie(6);gainDie(6)}),
+ '♥':C(null,STR(3),'出目を全て5にして手元に戻す',async x=>{x.ds.forEach(d=>returnDie(d,Math.min(5,d.s)))}),
+ '♦':C(null,D(2,'最大値のダイス2個',d=>d.v===d.s),'このターン使ったダイスを全て手元に戻し、1枚引く',async x=>{B.usedDice.forEach(d=>{if(!B.tray.includes(d))B.tray.push(d)});B.usedDice=[];await drawN(1)}),
+ '♣':C(6,Z(2),'合計×{S}ダメージ',async x=>{await hit(x.sum*x.S)},{prov:1,sumRef:1}),
+}},
+{g:'ブレーメン',n:'ビクトリア',ty:'みず',dice:'1d8',hp:100,ps:'回復するたび、回復量の半分のブロックを得る',pprov:1,
+ hooks:{heal(h){B.p.block+=Math.floor(h/2)}},
+ cards:{
+ '♠':C(2,ANY('合計5以上',{sumGE:5}),'合計×{S}回復、2枚引き、3d4のサブダイスを生成',async x=>{healP(x.sum*x.S);await drawN(2);for(let k=0;k<3;k++)gainDie(4)},{sumRef:1}),
+ '♥':C(null,D(1,'4のダイス1個',d=>d.v===4),'捨て札から♥カード1枚を手札に戻す',async x=>{await searchTo('disc',1,'♥カードを手札へ',c=>c.s==='♥')}),
+ '♦':C(50,D(1,'ダイス1個'),'ダイスの最大値の2乗の{S}%ダメージ',async x=>{await hit(x.ds[0].s*x.ds[0].s*x.S/100)}),
+ '♣':C(5,D(1,'サブダイス1個',d=>d.sub),'出目×{S}ダメージ',async x=>{await hit(x.v*x.S)},{prov:1}),
+}},
+];
+function homiHits(n){let h=n+(B.homiAdd||0);if(B.p.hp<=G.maxhp/2&&hasP('ホーミ'))h+=1;return h}
+
+// 監獄カード（仮想キャラ）
+const PRISON_CI=CH.length;
+CH.push({g:'-',n:'監獄',ty:'',dice:'',hp:0,ps:'',cards:{'♠':PRISON}});
+// 画像
+CH.forEach(c=>c.img=IMG[c.n]||null);
+const GROUPS=[];CH.forEach((c,i)=>{if(c.g==='-')return;let g=GROUPS.find(g=>g.n===c.g);if(!g){g={n:c.g,c:GROUP_CONCEPT[c.g]||'',m:[]};GROUPS.push(g)}g.m.push(i)});
+// ヤスナ♦・ミオジャ♠の「次のターンまで手札に残る」
+const _origEnd=null;
+
+// ================== 画面切替 ==================
+function show(id){['title','select','battle'].forEach(s=>$(s).style.display=s===id?'flex':'none')}
+
+// ================== キャラ選択 ==================
+let picks=[],focus=0,grpF='全て';
+function toSelect(){G=null;B=null;show('select');renderSelect();renderDetail(focus)}
+function renderSelect(){
+  $('grpbar').innerHTML=['全て',...GROUPS.map(g=>g.n)].map(g=>`<button class="${g===grpF?'on':''}" onclick="grpF='${g}';renderSelect()">${g}</button>`).join('');
+  const gs=grpF==='全て'?GROUPS:GROUPS.filter(g=>g.n===grpF);
+  $('grid').innerHTML=gs.map(g=>`<div class="grp"><div class="gh"><b>${g.n}</b><span class="dim">${g.c}</span><button onclick="pickGroup('${g.n}')">この4人で組む</button></div>
+    <div class="gcells">${g.m.map(ci=>{const p=picks.indexOf(ci);return `<div class="cell ${p>=0?'picked':''} ${ci===focus?'focus':''}" data-slot="${p+1}" onclick="renderDetail(${ci})" ondblclick="togglePick(${ci})">${faceHTML(ci)}<div class="nm">${CH[ci].n}${CH[ci].ex?'<span class="exb">追加</span>':''}</div><div class="dc">${CH[ci].dice}</div></div>`}).join('')}</div></div>`).join('');
+  $('party').innerHTML=[0,1,2,3].map(k=>{const ci=picks[k];return ci==null?`<div class="slot">${k+1}</div>`:`<div class="slot" onclick="renderDetail(${ci})" data-tip="${CH[ci].n}">${faceHTML(ci)}<span class="ord">${k+1}</span><button class="mv" onclick="event.stopPropagation();movePick(${k},-1)">◀</button><button class="mv r" onclick="event.stopPropagation();movePick(${k},1)">▶</button></div>`}).join('');
+  const hp=picks.reduce((a,ci)=>a+CH[ci].hp,0);
+  $('pstat').innerHTML=picks.length?`HP <b>${hp}</b>${picks.some(ci=>CH[ci].n==='ヨミユリ')?`（ヨミユリ：開始時 ${Math.round(hp/2)}）`:''}　ダイス ${picks.map(ci=>CH[ci].dice).join(' + ')}<br><span class="dim">並び順は能力に影響します（「前のキャラ」「次のキャラ」「先頭」など）</span>`:'<span class="dim">4人選んでください（グループの「この4人で組む」が手早いです）</span>';
+  $('goBtn').disabled=picks.length!==4;
+}
+function renderDetail(ci){
+  focus=ci;const c=CH[ci];
+  $('detail').innerHTML=`<div class="dhead">${c.img?`<img class="por" src="${portrait(ci)}" onerror="this.src='${icon(ci)}'">`:`<div class="noimg por">${c.n}</div>`}
+   <div><div class="dname">${c.n}</div><div class="dim">${c.g}${c.ex?'（追加キャラ：「この4人で組む」には入りません）':''}　${c.ty||'（タイプなし）'}</div>
+   <div>HP <b>${c.hp}</b>${c.hprov?'<span class="prov">仮</span>':''}　ダイス <b>${c.dice}</b></div>
+   <button class="${picks.includes(ci)?'':'main'}" onclick="togglePick(${ci})" ${!picks.includes(ci)&&picks.length>=4?'disabled':''}>${picks.includes(ci)?'外す':'パーティに入れる'}</button></div></div>
+   <div class="pbox"><b>固有能力</b>${c.pprov?'<span class="prov">仮</span>':''}<br>${c.ps||'なし'}</div>
+   <div class="cards">${SUITS.map(s=>c.cards[s]?cardHTML({uid:0,ci,s,S:c.cards[s].S??0,fragile:c.cards[s].fragile,ivy:c.cards[s].ivy,dirty:c.cards[s].dirty,placed:[]},'mini'):'').join('')}</div>`;
+  renderSelect();
+}
+function togglePick(ci){const p=picks.indexOf(ci);if(p>=0)picks.splice(p,1);else if(picks.length<4)picks.push(ci);renderDetail(ci)}
+function pickGroup(n){const g=GROUPS.find(g=>g.n===n);picks=g.m.filter(ci=>!CH[ci].ex).slice(0,4);renderDetail(picks[0])}
+function movePick(k,d){const j=k+d;if(j<0||j>=picks.length)return;[picks[k],picks[j]]=[picks[j],picks[k]];renderSelect()}
+function startGame(){
+  const hp=picks.reduce((a,ci)=>a+CH[ci].hp,0);
+  const half=picks.some(ci=>CH[ci].n==='ヨミユリ');
+  G={party:picks.slice(),hp:half?Math.round(hp/2):hp,maxhp:hp,stage:1,soul:{}};
+  startBattle();
+}
+
+// ================== カード・ダイス描画 ==================
+function cardHTML(c,cls='',opt={}){
+  const d=CH[c.ci].cards[c.s];const ch=CH[c.ci];
+  const S=opt.battle?effS(c,c.placed.filter(isDie)):c.S;
+  const pl=c.placed||[];
+  const nd=d.nd;
+  let boxes='';
+  if(nd){
+    const [mn,mx]=opt.battle?ndCount(nd):(nd.dyn?[1,1]:ndCount(nd));
+    const nb=mx>20?Math.max(1,pl.length+1):Math.max(mn,pl.length+(pl.length<mx?0:0));
+    const cnt=Math.min(Math.max(nb,pl.length+(mn===mx?0:1)),8);
+    boxes=[...Array(Math.max(cnt,1))].map((_,k)=>{const p=pl[k];return p?`<div class="ms f ${p.k}" onclick="event.stopPropagation();unplace(${c.uid},${k})">${p.k==='die'?p.v:p.k==='coin'?(p.v?'表':'裏'):p.k==='token'?'◆':'E'}</div>`:`<div class="ms"></div>`}).join('');
+  }
+  const act=opt.battle&&nd&&!autoFire(c)&&pl.length&&ready(c)?`<button class="act" onclick="event.stopPropagation();activate(${c.uid})">発動</button>`:'';
+  const act2=opt.battle&&nd&&autoFire(c)&&pl.some(p=>p.k==='energy')&&ready(c)?`<button class="act" onclick="event.stopPropagation();activate(${c.uid})">発動</button>`:'';
+  let hl='';
+  if(opt.battle&&nd&&!busy){const sp=B.sel!=null?trayPart(B.sel):null;if(sp)hl=canPlaceOn(c,sp)?'okp':'nop';else if(PLAY[c.uid])hl='play'}
+  const pv=opt.battle&&PREV[c.uid]?`<div class="pv" data-tip="${PREV[c.uid].tip}">予想 ${PREV[c.uid].t}</div>`:'';
+  const tags=[(d.term||c.termTurn)?'<span class="tg tm">ターミネート</span>':'',c.fragile?'<span class="tg fr">フラジャイル</span>':'',c.ivy?'<span class="tg iv">アイヴィ</span>':'',c.dirty?'<span class="tg dt">ダーティ</span>':'',c.gen?'<span class="tg gn">生成</span>':'',d.prov?'<span class="tg pv">仮</span>':''].join('');
+  return `<div class="card ${cls} ${hl} ${c.keep?'kept':''}" data-uid="${c.uid}" style="--sc:${SUITC[c.s]}" ${opt.click?`onclick="${opt.click}"`:''}>
+   <div class="ctop">${faceHTML(c.ci,'ci')}<span class="cn">${ch.n}</span><span class="su">${c.s}</span></div>
+   <div class="need">${nd?nd.txt:'使用できない'}</div>
+   <div class="slots">${boxes}</div>
+   <div class="ef">${d.t.replace(/\{S\}/g,`<b>${fmt(S)}</b>`)}</div>
+   <div class="tags">${tags}${d.S!=null?`<span class="sv">S${fmt(S)}</span>`:''}</div>${pv}${act}${act2}</div>`;
+}
+function dieHTML(d,mini){
+  const own=d.o>=0&&B&&B.party?B.party.indexOf(d.o):-1;
+  const oc=own>=0?OWNC[own]:d.sub?'#ff7fd0':'#bbb';
+  if(d.k==='coin')return `<div class="part coin ${d.v?'h':'t'} ${d.ivy?'ivy':''} ${B&&B.sel===d.id?'sel':''}" onclick="${mini?'':`clickPart(${d.id})`}" data-tip="${d.ivy?'アイヴィ':''}コイン（${d.v?'表':'裏'}）">${d.v?'表':'裏'}</div>`;
+  if(d.k==='token')return `<div class="part token ${B&&B.sel===d.id?'sel':''}" onclick="${mini?'':`clickPart(${d.id})`}" data-tip="トークン">◆</div>`;
+  if(d.k==='energy')return `<div class="part energy ${B&&B.sel===d.id?'sel':''}" onclick="${mini?'':`clickPart(${d.id})`}" data-tip="エナジー：どのカードにも追加で置ける。合計2倍＆カードがもう一度使える">E</div>`;
+  const bad=!mini&&!dieUsable(d);
+  return `<div class="part die ${d.ivy?'ivy':''} ${d.dirty?'dirty':''} ${d.fragile?'frag':''} ${d.sub?'sub':''} ${bad?'bad':''} ${B&&B.sel===d.id?'sel':''}" style="--oc:${oc}" onclick="${mini?'':`clickPart(${d.id})`}" oncontextmenu="rerollDie(event,${d.id})" data-tip="d${d.s}${d.sub?'（サブダイス）':''}${d.ivy?'・アイヴィ':''}${d.dirty?'・ダーティ':''}${d.fragile?'・フラジャイル':''}${d.o>=0?'／'+CH[d.o].n:''}"><span class="sz">d${d.s}</span>${d.v}</div>`;
+}
+const OWNC=['#ff6b81','#5bc0ff','#7be38a','#ffd15b'];
+
+// ================== バトル描画 ==================
+function render(){
+  if(!B||PREVIEW)return;
+  $('btop').innerHTML=`<b>第${G.stage}戦${G.stage%5===0?'（ボス）':''}</b>　ターン${B.turn}　山札${B.draw.length}　捨て札${B.disc.length}　破棄${B.exile.length}`;
+  $('pmem').innerHTML=B.party.map((ci,k)=>{const c=CH[ci];const off=B.disabled.includes(ci);const ab=c.abil&&!off&&c.abil.can()?`<button class="ab" onclick="useAbil(${ci})">${c.abil.label}</button>`:'';
+    return `<div class="pm ${off?'off':''}" id="pm${ci}" style="--oc:${OWNC[k]}" data-tip="<b>${c.n}</b>：${c.ps||'なし'}${off?'<br>（無効化されている）':''}">${faceHTML(ci,'pi')}<div><b>${c.n}</b><div class="pps">${off?'<s>':''}${(c.ps||'').slice(0,34)}${off?'</s>':''}</div>${ab}</div></div>`}).join('');
+  renderLite();
+  $('en').innerHTML=B.en.map((e,i)=>`<div class="enemy ${e.hp<=0?'dead':''} ${i===B.tgt?'tgt':''}" id="en${i}" onclick="B.tgt=${i};render()">
+     <div class="intent">${intentHTML(e)}</div>
+     <img src="images/${e.img}_portrait.png" onerror="this.src='images/${e.img}_icon.png'">
+     <div class="enn">${e.boss?'👑':''}${e.n}</div>
+     <div class="hpbar"><i style="width:${100*Math.max(0,e.hp)/e.max}%"></i><span>${Math.max(0,e.hp)}/${e.max}</span></div>
+     <div class="sts">${e.block?`<span class="st">🛡${e.block}</span>`:''}${e.str?`<span class="st">💪${e.str}</span>`:''}${stHTML(e)}</div></div>`).join('');
+  $('tray').innerHTML=B.tray.map(d=>dieHTML(d)).join('')||'<span class="dim">パーツなし</span>';
+  $('hand').innerHTML=B.hand.map(c=>cardHTML(c,'',{battle:true,click:`clickCard(${c.uid})`})).join('');
+  $('endBtn').disabled=busy;
+  if(!busy&&SPEED>0)setTimeout(computePreviews,0);
+}
+function renderLite(){
+  if(!B||PREVIEW)return;
+  $('pbox').innerHTML=`<div class="hpbar big"><i style="width:${100*B.p.hp/G.maxhp}%"></i><span>${B.p.hp} / ${G.maxhp}</span></div>
+   <div class="pst"><span>🛡${B.p.block}</span><span>⚔アタック${curAtk()}</span><span>↩カウンター${B.p.counter}</span><span>🎯集中${curCrit()}</span>${B.permAtk?`<span>永続ATK${B.permAtk}</span>`:''}${B.nextMult?`<span>次のカード×${fmt(B.nextMult)}</span>`:''}${B.allAoE?'<span>全体攻撃化</span>':''}${dmgInfo()}${stHTML(B.p)}</div>`;
+  B.en.forEach((e,i)=>{const el=enEl(i);if(!el)return;el.querySelector('.hpbar i').style.width=(100*Math.max(0,e.hp)/e.max)+'%';el.querySelector('.hpbar span').textContent=`${Math.max(0,e.hp)}/${e.max}`;el.classList.toggle('dead',e.hp<=0)});
+}
+async function useAbil(ci){if(busy)return;busy=true;await CH[ci].abil.run();busy=false;render()}
+
+// ツールチップ
+document.addEventListener('mouseover',e=>{const t=e.target.closest('[data-tip]');const tip=$('tip');if(!t){tip.style.display='none';return}tip.innerHTML=t.dataset.tip;tip.style.display='block';const r=t.getBoundingClientRect();tip.style.left=Math.min(innerWidth-280,r.left)+'px';tip.style.top=(r.bottom+6)+'px'});
+
+function quitBattle(){if(!confirm('この挑戦を中断してパーティ選択に戻りますか？'))return;busy=false;const o=$('ov');if(o)o.style.display='none';toSelect()}
+
+// ================== ① 置ける場所の表示＋予想 ==================
+let PREV={},PLAY={},PREVSIG='';
+const partKey=p=>[p.k,p.v,p.s,p.sub?1:0,p.ivy?1:0,p.dirty?1:0,p.fragile?1:0,p.term?1:0,p.rr?1:0,p.o].join(',');
+// 今のパーツでこのカードを使える置き方を1つ探す（selは必ず含める）。見つからなければnull
+function findCompletion(c,selId){
+  const nd=def(c).nd;if(!nd)return null;
+  const base=c.placed.slice();let it=0,found=null;
+  const cand=B.tray.filter(p=>p.k!=='energy'&&p.id!==selId);
+  const sel=selId!=null?B.tray.find(p=>p.id===selId):null;
+  const restore=()=>{c.placed=base.slice()};
+  if(sel){if(!canPlaceOn(c,sel))return null;c.placed.push(sel)}
+  const dfs=i=>{if(ready(c))return true;if(++it>1500)return false;const seen=new Set();
+    for(let j=i;j<cand.length;j++){const p=cand[j];const k=partKey(p);if(seen.has(k))continue;seen.add(k);
+      if(canPlaceOn(c,p)){c.placed.push(p);if(dfs(j+1))return true;c.placed.pop()}}return false};
+  if(dfs(0)){
+    if(nd.manual){for(const p of cand){if(c.placed.includes(p))continue;if(canPlaceOn(c,p)){c.placed.push(p);if(!ready(c))c.placed.pop()}}}
+    found=c.placed.slice(base.length);
+  }
+  restore();return found;
+}
+function snapAll(){const t=B.tray.filter(p=>p.k==='die').length;return {hp:B.p.hp,block:B.p.block,atk:curAtk(),counter:B.p.counter,crit:curCrit(),hand:B.hand.length,dice:t,
+  en:B.en.map(e=>e.hp),st:B.en.map(e=>Object.keys(e.st).map(k=>k+e.st[k].v).join())}}
+async function computePreviews(){
+  if(!B||busy||PREVIEW||SPEED===0)return;
+  const sig=JSON.stringify([B.turn,B.sel,B.hand.map(c=>[c.uid,c.S,c.placed.map(p=>p.id)]),B.tray.map(p=>p.id+':'+p.v),B.p.atk,B.p.crit,B.en.map(e=>e.hp)]);
+  if(sig===PREVSIG)return;PREVSIG=sig;
+  const realB=B,sp=SPEED,res={},play={};
+  busy=true;
+  try{
+    for(const c of realB.hand){
+      B=realB;const comp=findCompletion(c,realB.sel);if(!comp)continue;play[c.uid]=1;
+      const d=def(c);if(!d.fx)continue;
+      PREVIEW=true;SPEED=0;
+      try{
+        B=structuredClone(realB);
+        const cc=B.hand.find(h=>h.uid===c.uid);
+        const ids=comp.map(p=>p.id);const parts=[...cc.placed,...B.tray.filter(p=>ids.includes(p.id))];
+        B.tray=B.tray.filter(p=>!ids.includes(p.id));cc.placed=[];
+        const ds=parts.filter(isDie),coins=parts.filter(p=>p.k==='coin'),tokens=parts.filter(p=>p.k==='token');
+        const energy=parts.some(p=>p.k==='energy');
+        let sum=SUM(ds);if(d.sumRef&&hasP('アキュー'))sum+=5;if(d.sumRef&&hasP('ララリーナ')&&B.tray.filter(p=>p.k==='token').length>=3)sum+=3;if(energy)sum*=2;
+        const S=effS(cc,[...ds,...coins]);B.dealt=0;B.curMult=B.nextMult||1;B.nextMult=null;
+        const hi=B.hand.indexOf(cc);if(hi>=0)B.hand.splice(hi,1);B.cardsUsed++;
+        const s0=snapAll();
+        await Promise.race([d.fx({c:cc,ds,coins,tokens,energy,sum,n:ds.length,S,v:ds[0]?ds[0].v:0,ci:cc.ci}),new Promise(r=>setTimeout(r,300))]);
+        const s1=snapAll();const out=[];
+        const dmg=s0.en.reduce((a,h,i)=>a+Math.max(0,h-Math.max(0,s1.en[i])),0);
+        if(dmg)out.push('⚔'+dmg);
+        if(s1.block>s0.block)out.push('🛡+'+(s1.block-s0.block));
+        if(s1.atk>s0.atk)out.push('アタック+'+(s1.atk-s0.atk));
+        if(s1.counter>s0.counter)out.push('カウンター+'+(s1.counter-s0.counter));
+        if(s1.crit>s0.crit)out.push('集中+'+(s1.crit-s0.crit));
+        if(s1.hp>s0.hp)out.push('回復'+(s1.hp-s0.hp));
+        if(s1.hp<s0.hp)out.push('自傷'+(s0.hp-s1.hp));
+        if(s1.hand>s0.hand)out.push('手札+'+(s1.hand-s0.hand));
+        if(s1.dice>s0.dice)out.push('ダイス+'+(s1.dice-s0.dice));
+        if(!dmg&&s1.st.join()!==s0.st.join())out.push('状態異常');
+        if(out.length)res[c.uid]={t:out.join(' '),tip:'例：'+parts.map(p=>p.k==='die'?p.v:p.k==='coin'?(p.v?'表':'裏'):'◆').join('・')+' を置いた場合（会心・連撃は含まない）'};
+      }catch(e){}finally{PREVIEW=false;SPEED=sp;B=realB}
+    }
+  }finally{B=realB;busy=false}
+  PREV=res;PLAY=play;
+  if(!B||$('battle').style.display==='none')return;
+  $('hand').innerHTML=B.hand.map(c=>cardHTML(c,'',{battle:true,click:`clickCard(${c.uid})`})).join('');
+}
+// 与ダメ倍率の内訳（なぜ強いのかを見せる）
+function dmgInfo(){
+  if(!B)return'';const e=B.en[B.tgt]||{st:{}};const l=[];
+  if(B.fewMul)l.push('ニーナ×'+B.fewMul);
+  if(hasP('まらどる'))l.push('まらどる×'+fmt((100+150/(B.disc.length+3))/100));
+  if(hasP('カバネ')){const n=B.hand.filter(c=>c.fragile).length+B.tray.filter(d=>d.k==='die'&&d.fragile).length;if(n)l.push('カバネ×'+fmt(1+.02*n))}
+  if(hasP('オドリコ')){const k=B.hand.map(c=>c.ci+c.s);if(k.some((x,i)=>k.indexOf(x)!==i))l.push('オドリコ×1.5')}
+  if(hasP('エリス')&&Object.keys(e.st).length)l.push('エリス×1.2');
+  if(hasP('ドラコ')&&stV(e,'poison'))l.push('ドラコ×1.3');
+  if(B.rengeki)l.push('カスカル連撃'+Math.round(B.rengeki*100)+'%');
+  if(B.homiAdd)l.push('ホーミ攻撃+'+B.homiAdd+'回');
+  return l.length?`<span class="dmi" data-tip="今かかっている与ダメージ倍率">与ダメ ${l.join('・')}</span>`:'';
+}
+// ================== ② 固有能力の発動ポップアップ ==================
+function snapP(){if(!B)return null;return {atk:B.p.atk,block:B.p.block,counter:B.p.counter,crit:B.p.crit,hp:B.p.hp,dice:B.tray.filter(p=>p.k==='die').length,coin:B.tray.filter(p=>p.k==='coin').length,hand:B.hand.length,en:B.en.reduce((a,e)=>a+Math.max(0,e.hp),0)}}
+function popDiff(ci,a){
+  if(!a||PREVIEW||SPEED===0||!B)return;const b=snapP();const t=[];
+  const L={atk:'アタック',block:'ブロック',counter:'カウンター',crit:'集中',dice:'ダイス',coin:'コイン',hand:'手札'};
+  for(const k in L){const d=b[k]-a[k];if(d)t.push(L[k]+(d>0?'+':'')+d)}
+  if(b.hp!==a.hp)t.push('HP'+(b.hp>a.hp?'+':'')+(b.hp-a.hp));
+  if(b.en<a.en)t.push('敵に'+(a.en-b.en)+'ダメージ');
+  if(t.length)popAbility(ci,t.join(' '));
+}
+function popFromLog(s){
+  if(PREVIEW||SPEED===0||!B)return;const m=String(s).match(/^([^：\s]{1,8})：(.+)$/);if(!m)return;
+  const ci=B.party.find(i=>CH[i].n===m[1]);if(ci==null)return;popAbility(ci,m[2]);
+}
+function popAbility(ci,text){
+  POPS++;POPC[ci]=(POPC[ci]||0)+1;if(PREVIEW||SPEED===0)return;
+  const box=$('pops');if(!box)return;const k=B?B.party.indexOf(ci):-1;
+  const el=document.createElement('div');el.className='pop';el.style.setProperty('--oc',k>=0?OWNC[k]:'#bbb');
+  el.innerHTML=`${faceHTML(ci,'')}<div><b>${CH[ci].n}</b><div>${text}</div></div>`;
+  box.appendChild(el);while(box.children.length>5)box.firstChild.remove();
+  setTimeout(()=>{el.style.opacity='0';setTimeout(()=>el.remove(),300)},2200);
+  const pm=$('pm'+ci);if(pm){pm.classList.remove('flash');void pm.offsetWidth;pm.classList.add('flash')}
+}
+
+show('title');
+</script></body></html>
