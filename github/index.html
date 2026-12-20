@@ -1,77 +1,694 @@
 <!doctype html>
 <html lang="ja">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ミニゲーム置き場</title>
-<meta name="description" content="ブラウザですぐ遊べる小さなゲーム集">
-<style>
-:root{--bg:#f6f3ec;--card:#fff;--ink:#231f1b;--sub:#756c62;--line:#e2dbcf;--acc:#d9482b}
-@media (prefers-color-scheme:dark){:root{--bg:#191714;--card:#23201c;--ink:#f0ebe3;--sub:#a59a8c;--line:#38332c;--acc:#ff7a5c}}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:"Hiragino Sans","Yu Gothic UI","Noto Sans JP",system-ui,sans-serif;line-height:1.7}
-.wrap{max-width:880px;margin:0 auto;padding:48px 16px 64px}
-h1{font-size:32px;margin:0 0 4px;letter-spacing:.06em}
-.lead{color:var(--sub);margin:0 0 32px;font-size:14px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
-a.card{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;color:inherit;text-decoration:none;transition:transform .15s,border-color .15s}
-a.card:hover{transform:translateY(-3px);border-color:var(--acc)}
-.tag{font-size:11px;color:var(--acc);font-weight:700;letter-spacing:.1em}
-.card h2{font-size:20px;margin:4px 0 8px}
-.card p{font-size:13px;color:var(--sub);margin:0 0 14px;flex:1}
-.play{font-size:13px;font-weight:700;color:var(--acc)}
-footer{margin-top:40px;font-size:12px;color:var(--sub)}
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#102e29">
+  <title>市町村ブラックジャック｜30万人の勝負</title>
+  <style>
+    :root{color-scheme:dark;--bg:#0a1f1c;--panel:#12332d;--line:#34544b;--text:#f2f5ee;--muted:#b3c6bd;--mint:#a8e7c2;--orange:#ffd29b;--red:#ffb0aa}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.65,"Yu Gothic",Meiryo,system-ui,sans-serif}button,input{font:inherit}button{cursor:pointer}button:disabled{cursor:default}button:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:5px}button{touch-action:manipulation}main{max-width:1440px;margin:auto;padding:32px 36px 24px}header{display:flex;align-items:center;justify-content:space-between;gap:24px;padding-bottom:25px;border-bottom:1px solid var(--line)}.brand{display:flex;align-items:center;gap:16px}.mark{width:48px;height:56px;display:grid;place-items:center;background:var(--mint);color:var(--bg);border-radius:7px;transform:rotate(-7deg);font-size:34px;line-height:1}.eyebrow{font:700 12px/1.5 system-ui,sans-serif;letter-spacing:.18em;color:var(--mint)}h1{font-size:clamp(23px,3vw,34px);letter-spacing:.04em;margin:0;line-height:1.5}.header-note{margin:3px 0 0;font-size:14px;color:var(--muted)}.limit{border-left:1px solid var(--line);padding-left:28px;text-align:right;white-space:nowrap}.limit span{font-size:14px;color:var(--muted)}.limit strong{display:block;font:600 38px/1.3 system-ui,sans-serif;letter-spacing:-.03em}.limit small{font-size:16px;font-weight:400;margin-left:7px}.intro{display:flex;justify-content:space-between;gap:20px;align-items:center;padding:18px 0}.intro p{margin:0;color:var(--muted);font-size:14px}.text-button{border:1px solid var(--line);border-radius:7px;background:transparent;color:var(--text);padding:8px 14px;white-space:nowrap}.text-button:hover:not(:disabled){background:#20453c}.text-button:disabled{opacity:.4}.scores{display:grid;grid-template-columns:1fr 1fr;gap:18px}.player{--accent:var(--mint);border:1px solid var(--line);border-radius:13px;background:var(--panel);padding:21px 24px;transition:border-color .2s,box-shadow .2s}.player[data-player="1"]{--accent:var(--orange)}.player.active{border-color:var(--accent);box-shadow:inset 0 3px 0 var(--accent)}.player.busted{border-color:#b46f69}.player-top{display:flex;justify-content:space-between;align-items:center;gap:10px}.player h2{font-size:17px;margin:0;color:var(--accent)}.badge{font-size:14px;border-radius:5px;padding:2px 10px;color:var(--muted);background:#0c2520}.active .badge{background:var(--accent);color:var(--bg);font-weight:700}.busted .badge{background:var(--red);color:#401310}.total{font:600 clamp(34px,5vw,52px)/1.3 system-ui,sans-serif;letter-spacing:-.04em;margin:14px 0 5px;font-variant-numeric:tabular-nums}.total small{font:400 16px "Yu Gothic",sans-serif;letter-spacing:0;margin-left:8px;color:var(--muted)}.gauge{height:5px;border-radius:4px;background:#081e19;overflow:hidden;margin:14px 0 8px}.gauge-fill{height:100%;background:var(--accent);transition:width .25s}.busted .gauge-fill{background:var(--red)}.remaining{font-size:14px;color:var(--muted);margin:0}.picks{list-style:none;padding:0;margin:16px 0 0;display:flex;flex-wrap:wrap;gap:6px;min-height:37px}.picks li{font-size:14px;display:flex;gap:10px;padding:5px 9px;background:#0b2721;border:1px solid var(--line);border-radius:5px}.picks li span{color:var(--accent);font-variant-numeric:tabular-nums}.picks .empty{color:var(--muted);background:none;border:0;padding-left:0}.turn-bar{display:flex;justify-content:space-between;align-items:center;gap:18px;background:#20473c;border:1px solid #446c59;border-radius:10px;margin-top:20px;padding:18px 22px}.turn-bar[data-turn="1"]{background:#443b2c;border-color:#87724e}.turn-bar.finished{background:#233c32;border-color:var(--mint)}.turn-label{font-size:13px;color:var(--mint);letter-spacing:.1em;font-weight:700}.turn-bar[data-turn="1"] .turn-label{color:var(--orange)}.turn-bar h2{font-size:21px;margin:2px 0 0}.turn-bar p{font-size:14px;color:var(--muted);margin:3px 0 0}.primary{border:0;border-radius:7px;color:#0a2319;background:var(--mint);font-weight:700;padding:12px 25px;white-space:nowrap}.primary:hover{filter:brightness(1.1)}.turn-bar[data-turn="1"] .primary{background:var(--orange)}.board-header{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:26px 0 14px}.board-title{display:flex;align-items:center;gap:13px}.board-title h2{font-size:18px;margin:0}.count{font-size:14px;color:var(--muted)}.board-header label{font-size:14px;color:var(--muted);display:flex;align-items:center;gap:8px;cursor:pointer}.board-header input{width:18px;height:18px;accent-color:var(--mint)}.grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}.city-card{position:relative;min-height:109px;padding:12px 14px;text-align:left;background:#e9eee6;color:#173a2d;border:2px solid transparent;border-radius:8px;transition:transform .15s,background .15s}.city-card:hover:not(:disabled){transform:translateY(-3px);background:#fff;box-shadow:0 5px 0 #355f4a}.city-card .card-meta{font:600 13px/1.4 system-ui,sans-serif;display:flex;justify-content:space-between;gap:8px;color:#526c5c}.city-card.red .suit{color:#a03a38}.city-card .pref{font:400 12px "Yu Gothic",sans-serif}.city-card .city-name{display:block;font-size:18px;font-weight:700;line-height:1.5;margin-top:4px}.city-card .population{display:block;font-size:13px;line-height:1.5;margin-top:3px;color:#526c5c;min-height:20px}.city-card.taken{background:#102d26;color:#b6cbbb;border-color:#385d4b}.city-card.taken.p2{background:#302e24;border-color:#665c46;color:#e3cfb3}.city-card.taken .card-meta,.city-card.taken .population,.city-card.taken .suit{color:inherit;opacity:.85}.city-card:disabled:not(.taken){opacity:.5}.no-cards{padding:25px;color:var(--muted)}footer{margin-top:26px;border-top:1px solid var(--line);padding-top:16px;color:var(--muted);font-size:13px}details{font-size:14px;margin-bottom:10px}summary{cursor:pointer;color:var(--text);width:fit-content}details ol{padding-left:22px}a{color:var(--mint);text-underline-offset:3px}.footer-line{display:flex;justify-content:space-between;gap:16px}footer p{margin:4px 0}dialog{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:12px;padding:28px;max-width:440px;width:calc(100% - 32px)}dialog::backdrop{background:#00100ccc;backdrop-filter:blur(3px)}dialog h2{font-size:21px;margin:0}dialog p{color:var(--muted)}.dialog-actions{display:flex;gap:12px;justify-content:flex-end;margin-top:24px}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+    @media(min-width:1500px){main{padding-top:42px}}@media(max-width:1100px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}@media(max-width:700px){main{padding:20px 16px}.mark{display:none}header{gap:10px;padding-bottom:16px}.limit{padding-left:15px}.limit strong{font-size:27px}.limit span{font-size:12px}.header-note{font-size:12px}.intro{align-items:flex-start}.scores{gap:10px}.player{padding:15px 13px}.player h2{font-size:15px}.badge{font-size:12px;padding:2px 6px}.total{font-size:34px}.total small{font-size:13px;margin-left:4px}.remaining{font-size:12px}.picks{min-height:34px;margin-top:12px}.picks li{font-size:12px;gap:5px;padding:4px 6px;flex-wrap:wrap}.turn-bar{padding:15px;align-items:flex-start}.turn-bar h2{font-size:18px}.primary{padding:11px 16px}.turn-bar p{font-size:13px}.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.city-card{min-height:103px;padding:9px}.city-card .city-name{font-size:16px}.city-card .pref{font-size:11px}.city-card .card-meta{font-size:12px}.city-card .population{font-size:12px}.board-header{align-items:flex-start;flex-wrap:wrap}.footer-line{display:block}.board-title{gap:9px}.intro p{max-width:72%}}
+    @media(max-width:700px){header{display:block}.limit{display:flex;align-items:center;justify-content:space-between;border-left:0;border-top:1px solid var(--line);margin-top:13px;padding:10px 0 0}.limit span{font-size:14px}h1{font-size:24px}.header-note{font-size:13px}.player-top{flex-wrap:wrap}.player h2{flex-basis:100%;white-space:nowrap}.badge{white-space:nowrap}.total{font-size:28px}.turn-bar{display:block}.turn-bar .primary{width:100%;margin-top:12px}.turn-bar h2{font-size:19px}.city-card .population{font-size:14px}.remaining{font-size:13px}.city-card .card-meta{flex-wrap:wrap;gap:2px}.city-card .pref{font-size:12px}}
+    @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+  </style>
 </head>
 <body>
-<div class="wrap">
-  <h1>ミニゲーム置き場</h1>
-  <p class="lead">ブラウザですぐ遊べる小さなゲームたち。PCでもスマホでも。</p>
-  <div class="grid">
-    <a class="card" href="ane_kyoshu.html">
-      <span class="tag">操作パニック</span>
-      <h2>姉の路上教習</h2>
-      <p>助手席の姉が、ややこしい指示を出してくる。言われた通りにハンドル・ボタン・レバーを操作せよ。</p>
-      <span class="play">遊ぶ →</span>
-    </a>
-    <a class="card" href="nezou_buster.html">
-      <span class="tag">3Dアクション</span>
-      <h2>寝相バスター</h2>
-      <p>寝相が最悪な人を、ベッドを動かして守れ！ 転がり落ちる前に、もう片方のベッドで受け止める。</p>
-      <span class="play">遊ぶ →</span>
-    </a>
-    <a class="card" href="kenkyo_othello.html">
-      <span class="tag">対戦ボード</span>
-      <h2>県境オセロ</h2>
-      <p>県境の交わる74の点が盤面。置いた石から自分の石へ伸びる帯で、相手の石をひっくり返す。</p>
-      <span class="play">遊ぶ →</span>
-    </a>
-    <a class="card" href="hokkaido_dasshutsu.html">
-      <span class="tag">乗り継ぎサバイバル</span>
-      <h2>北海道脱出</h2>
-      <p>新千歳、全便欠航。鉄道・フェリー・他空港・夜行バスを乗り継いで、今日中に東京へ帰れるか。</p>
-      <span class="play">遊ぶ →</span>
-    </a>
-    <a class="card" href="pocket_moji.html">
-      <span class="tag">3Dシミュレーション</span>
-      <h2>胸ポケットの一文字</h2>
-      <p>胸ポケットに好きな一文字をしまって、マシンガンの前へ。弾を止められるのは文字の輪郭だけ。</p>
-      <span class="play">遊ぶ →</span>
-    </a>
-    <a class="card" href="soroban_pi_e.html">
-      <span class="tag">計算おもちゃ</span>
-      <h2>そろばんで円周率とeを計算するプログラム</h2>
-      <p>そろばんの珠1万個をばらまいて確率で求めるか、そろばん40台をつないで級数で本気で計算するか。</p>
-      <span class="play">遊ぶ →</span>
-    </a>
-    <a class="card" href="senju_saiketsu.html">
-      <span class="tag">クリック採血</span>
-      <h2>千手採血</h2>
-      <p>腕、ほんとに1000本。クリックした所に注射器をぶっ刺して、60秒でどれだけ採れるか勝負。</p>
-      <span class="play">遊ぶ →</span>
-    </a>
-  </div>
-  <footer>県境オセロの地図データ：jpn-atlas（国土地理院 地球地図日本をもとに作成）</footer>
-</div>
+<main>
+  <header><div class="brand"><div class="mark" aria-hidden="true">♠</div><div><div class="eyebrow">POPULATION BLACKJACK</div><h1>市町村ブラックジャック</h1><p class="header-note">54の市区町村。30万人を超えずに、どこまでいける？</p></div></div><div class="limit"><span>バーストライン</span><strong>300,000<small>人</small></strong></div></header>
+  <div class="intro"><p>1台の画面で2人対戦。市区町村を1つ選んで、交代しよう。</p><button class="text-button" id="reset">はじめから</button></div>
+  <section class="scores" aria-label="2人の人口合計">
+    <article class="player" data-player="0"><div class="player-top"><h2>プレイヤー1</h2><span class="badge" id="badge-0"></span></div><div class="total"><span id="total-0">0</span><small>人</small></div><div class="gauge" role="meter" aria-label="プレイヤー1の人口合計" aria-valuemin="0" aria-valuemax="300000" id="meter-0"><div class="gauge-fill" id="fill-0"></div></div><p class="remaining" id="remaining-0"></p><ul class="picks" id="picks-0" aria-label="プレイヤー1が選んだ市区町村"></ul></article>
+    <article class="player" data-player="1"><div class="player-top"><h2>プレイヤー2</h2><span class="badge" id="badge-1"></span></div><div class="total"><span id="total-1">0</span><small>人</small></div><div class="gauge" role="meter" aria-label="プレイヤー2の人口合計" aria-valuemin="0" aria-valuemax="300000" id="meter-1"><div class="gauge-fill" id="fill-1"></div></div><p class="remaining" id="remaining-1"></p><ul class="picks" id="picks-1" aria-label="プレイヤー2が選んだ市区町村"></ul></article>
+  </section>
+  <section class="turn-bar" id="turn-bar" aria-label="手番と勝敗"><div><div class="turn-label" id="turn-label">YOUR TURN</div><h2 id="turn-title"></h2><p id="turn-help"></p></div><button class="primary" id="stand">ここでストップ</button></section>
+  <div class="sr-only" role="status" aria-live="polite" aria-atomic="true" id="announcement"></div>
+  <section aria-labelledby="board-title"><div class="board-header"><div class="board-title"><h2 id="board-title">市区町村を選ぶ</h2><span class="count" id="count"></span></div><label><input type="checkbox" id="available-only">選べるものだけ表示</label><button class="text-button" id="undo">1手戻す</button></div><div class="grid" id="grid"></div></section>
+  <footer><details><summary>遊び方と人口データ</summary><ol><li>プレイヤー1から、まだ選ばれていない市区町村を1つずつ交互に選びます。人口は選んだときに公開されます。</li><li>自分の番に「ここでストップ」を押すと、その人口合計で確定します。一度ストップしたら追加できません。相手は続けて選べます。</li><li>合計が300,000人を超えた時点でバーストし、相手の勝ちです。300,000人ちょうどはセーフです。</li><li>2人ともストップしたら合計が多い方の勝ち。同じ合計なら引き分けです。全54件を選び終えた場合も合計で判定します。</li></ol><p>Excelの54件（江東区・渋谷区を含む）を使用しています。人口は2020年10月1日の国勢調査・総人口です。元のトランプの特殊効果は使用しません。</p><p>人口出典：<a href="https://www.e-stat.go.jp/stat-search/files?stat_infid=000032143614" target="_blank" rel="noopener noreferrer">総務省統計局「令和2年国勢調査 都道府県・市区町村別の主な結果」</a></p></details><div class="footer-line"><p>人口基準：2020年国勢調査</p><p id="save-status">進行はこのブラウザーに自動保存されます</p></div></footer>
+</main>
+<dialog id="reset-dialog" aria-labelledby="reset-title"><h2 id="reset-title">はじめから遊びますか？</h2><p>現在の選択をリセットして、プレイヤー1の番から始めます。</p><div class="dialog-actions"><button class="text-button" id="cancel-reset" autofocus>続ける</button><button class="primary" id="confirm-reset">リセットする</button></div></dialog>
+<script id="municipality-data" type="application/json">[
+  {
+    "cell": "A1",
+    "card": "スペードＡ　アキュー　水２",
+    "name": "東京都あきる野市",
+    "prefecture": "東京都",
+    "city": "あきる野市",
+    "code": "13228",
+    "population": 79292,
+    "sourceCell": "E730",
+    "id": 0
+  },
+  {
+    "cell": "B1",
+    "card": "ハートＡ　アズサ　木３",
+    "name": "東京都調布市",
+    "prefecture": "東京都",
+    "city": "調布市",
+    "code": "13208",
+    "population": 242614,
+    "sourceCell": "E713",
+    "id": 1
+  },
+  {
+    "cell": "C1",
+    "card": "ダイヤA　ヨミユリ　金５",
+    "name": "富山県射水市",
+    "prefecture": "富山県",
+    "city": "射水市",
+    "code": "16211",
+    "population": 90742,
+    "sourceCell": "E856",
+    "id": 2
+  },
+  {
+    "cell": "D1",
+    "card": "クラブA　ジュリア　火６",
+    "name": "福井県鯖江市",
+    "prefecture": "福井県",
+    "city": "鯖江市",
+    "code": "18207",
+    "population": 68302,
+    "sourceCell": "E888",
+    "id": 3
+  },
+  {
+    "cell": "A3",
+    "card": "スペード２　ジャスカ　水３",
+    "name": "長崎県佐世保市",
+    "prefecture": "長崎県",
+    "city": "佐世保市",
+    "code": "42202",
+    "population": 243223,
+    "sourceCell": "E1772",
+    "id": 4
+  },
+  {
+    "cell": "B3",
+    "card": "ハート２　マヤ　土３",
+    "name": "広島県呉市",
+    "prefecture": "広島県",
+    "city": "呉市",
+    "code": "34202",
+    "population": 214592,
+    "sourceCell": "E1533",
+    "id": 5
+  },
+  {
+    "cell": "C3",
+    "card": "ダイヤ２　キャンディ　木４",
+    "name": "京都府舞鶴市",
+    "prefecture": "京都府",
+    "city": "舞鶴市",
+    "code": "26202",
+    "population": 80336,
+    "sourceCell": "E1230",
+    "id": 6
+  },
+  {
+    "cell": "D3",
+    "card": "クラブ２　メルダム　金５",
+    "name": "神奈川県横須賀市",
+    "prefecture": "神奈川県",
+    "city": "横須賀市",
+    "code": "14201",
+    "population": 388078,
+    "sourceCell": "E777",
+    "id": 7
+  },
+  {
+    "cell": "A5",
+    "card": "スペード３　カスカル　金４",
+    "name": "兵庫県三田市",
+    "prefecture": "兵庫県",
+    "city": "三田市",
+    "code": "28219",
+    "population": 109238,
+    "sourceCell": "E1357",
+    "id": 8
+  },
+  {
+    "cell": "B5",
+    "card": "ハート３　グゼキエル　土２",
+    "name": "京都府綾部市",
+    "prefecture": "京都府",
+    "city": "綾部市",
+    "code": "26203",
+    "population": 31846,
+    "sourceCell": "E1231",
+    "id": 9
+  },
+  {
+    "cell": "C5",
+    "card": "ダイヤ３　ザコジラ　水３",
+    "name": "三重県鳥羽市",
+    "prefecture": "三重県",
+    "city": "鳥羽市",
+    "code": "24211",
+    "population": 17525,
+    "sourceCell": "E1176",
+    "id": 10
+  },
+  {
+    "cell": "D5",
+    "card": "クラブ３　ウザイフ　火３",
+    "name": "三重県尾鷲市",
+    "prefecture": "三重県",
+    "city": "尾鷲市",
+    "code": "24209",
+    "population": 16252,
+    "sourceCell": "E1174",
+    "id": 11
+  },
+  {
+    "cell": "A7",
+    "card": "スペード４　ノビシロ　火４",
+    "name": "秋田県能代市",
+    "prefecture": "秋田県",
+    "city": "能代市",
+    "code": "05202",
+    "population": 49968,
+    "sourceCell": "E319",
+    "id": 12
+  },
+  {
+    "cell": "B7",
+    "card": "ハート４　かっちゃん　土６",
+    "name": "宮城県角田市",
+    "prefecture": "宮城県",
+    "city": "角田市",
+    "code": "04208",
+    "population": 27976,
+    "sourceCell": "E288",
+    "id": 13
+  },
+  {
+    "cell": "C7",
+    "card": "ダイヤ４　シェモス　木２",
+    "name": "岩手県大船渡市",
+    "prefecture": "岩手県",
+    "city": "大船渡市",
+    "code": "03203",
+    "population": 34728,
+    "sourceCell": "E245",
+    "id": 14
+  },
+  {
+    "cell": "D7",
+    "card": "クラブ４　サクマル　水３",
+    "name": "長野県佐久市",
+    "prefecture": "長野県",
+    "city": "佐久市",
+    "code": "20217",
+    "population": 98199,
+    "sourceCell": "E944",
+    "id": 15
+  },
+  {
+    "cell": "A9",
+    "card": "スペード５　ニーナ　火ー１",
+    "name": "愛媛県新居浜市",
+    "prefecture": "愛媛県",
+    "city": "新居浜市",
+    "code": "38205",
+    "population": 115938,
+    "sourceCell": "E1623",
+    "id": 16
+  },
+  {
+    "cell": "B9",
+    "card": "ハート５　ラピス　金ー３",
+    "name": "高知県安芸市",
+    "prefecture": "高知県",
+    "city": "安芸市",
+    "code": "39203",
+    "population": 16243,
+    "sourceCell": "E1642",
+    "id": 17
+  },
+  {
+    "cell": "C9",
+    "card": "ダイヤ５　べるつむり　木ー６",
+    "name": "三重県松阪市",
+    "prefecture": "三重県",
+    "city": "松阪市",
+    "code": "24204",
+    "population": 159145,
+    "sourceCell": "E1170",
+    "id": 18
+  },
+  {
+    "cell": "D9",
+    "card": "クラブ５　ヤスナ　水０",
+    "name": "静岡県静岡市",
+    "prefecture": "静岡県",
+    "city": "静岡市",
+    "code": "22100",
+    "population": 693389,
+    "sourceCell": "E1050",
+    "id": 19
+  },
+  {
+    "cell": "A11",
+    "card": "スペード６　まらどる　金４",
+    "name": "愛媛県宇和島市",
+    "prefecture": "愛媛県",
+    "city": "宇和島市",
+    "code": "38203",
+    "population": 70809,
+    "sourceCell": "E1621",
+    "id": 20
+  },
+  {
+    "cell": "B11",
+    "card": "ハート６　ミオジャ　火３",
+    "name": "新潟県小千谷市",
+    "prefecture": "新潟県",
+    "city": "小千谷市",
+    "code": "15208",
+    "population": 34096,
+    "sourceCell": "E821",
+    "id": 21
+  },
+  {
+    "cell": "C11",
+    "card": "ダイヤ６　トオオモ　土３",
+    "name": "岩手県遠野市",
+    "prefecture": "岩手県",
+    "city": "遠野市",
+    "code": "03208",
+    "population": 25366,
+    "sourceCell": "E249",
+    "id": 22
+  },
+  {
+    "cell": "D11",
+    "card": "クラブ６　ハイロリ　火４",
+    "name": "秋田県男鹿市",
+    "prefecture": "秋田県",
+    "city": "男鹿市",
+    "code": "05206",
+    "population": 25154,
+    "sourceCell": "E322",
+    "id": 23
+  },
+  {
+    "cell": "A13",
+    "card": "スペード７　クオン　土２",
+    "name": "愛媛県東温市",
+    "prefecture": "愛媛県",
+    "city": "東温市",
+    "code": "38215",
+    "population": 33903,
+    "sourceCell": "E1629",
+    "id": 24
+  },
+  {
+    "cell": "B13",
+    "card": "ハート７　ハレイム　水６",
+    "name": "愛媛県今治市",
+    "prefecture": "愛媛県",
+    "city": "今治市",
+    "code": "38202",
+    "population": 151672,
+    "sourceCell": "E1620",
+    "id": 25
+  },
+  {
+    "cell": "C13",
+    "card": "ダイヤ７　セツナ　水２",
+    "name": "静岡県焼津市",
+    "prefecture": "静岡県",
+    "city": "焼津市",
+    "code": "22212",
+    "population": 136845,
+    "sourceCell": "E1070",
+    "id": 26
+  },
+  {
+    "cell": "D13",
+    "card": "クラブ７　クレハ　木３",
+    "name": "静岡県藤枝市",
+    "prefecture": "静岡県",
+    "city": "藤枝市",
+    "code": "22214",
+    "population": 141342,
+    "sourceCell": "E1072",
+    "id": 27
+  },
+  {
+    "cell": "A15",
+    "card": "スペード８　ジャノメ　土４",
+    "name": "岡山県総社市",
+    "prefecture": "岡山県",
+    "city": "総社市",
+    "code": "33208",
+    "population": 69030,
+    "sourceCell": "E1502",
+    "id": 28
+  },
+  {
+    "cell": "B15",
+    "card": "ハート８　ホーミ　水２",
+    "name": "山口県下関市",
+    "prefecture": "山口県",
+    "city": "下関市",
+    "code": "35201",
+    "population": 255051,
+    "sourceCell": "E1556",
+    "id": 29
+  },
+  {
+    "cell": "C15",
+    "card": "ダイヤ８　ホタルビ　金５",
+    "name": "滋賀県守山市",
+    "prefecture": "滋賀県",
+    "city": "守山市",
+    "code": "25207",
+    "population": 83236,
+    "sourceCell": "E1202",
+    "id": 30
+  },
+  {
+    "cell": "D15",
+    "card": "クラブ８　マサキ　金４",
+    "name": "宮崎県えびの市",
+    "prefecture": "宮崎県",
+    "city": "えびの市",
+    "code": "45209",
+    "population": 17638,
+    "sourceCell": "E1871",
+    "id": 31
+  },
+  {
+    "cell": "A18",
+    "card": "スペード９　ヤイバラ　木４",
+    "name": "兵庫県養父市",
+    "prefecture": "兵庫県",
+    "city": "養父市",
+    "code": "28222",
+    "population": 22129,
+    "sourceCell": "E1360",
+    "id": 32
+  },
+  {
+    "cell": "B18",
+    "card": "ハート９　ユカリ　金６",
+    "name": "兵庫県赤穂市",
+    "prefecture": "兵庫県",
+    "city": "赤穂市",
+    "code": "28212",
+    "population": 45892,
+    "sourceCell": "E1350",
+    "id": 33
+  },
+  {
+    "cell": "C18",
+    "card": "ダイヤ９　デモシカ　土３",
+    "name": "奈良県橿原市",
+    "prefecture": "奈良県",
+    "city": "橿原市",
+    "code": "29205",
+    "population": 120922,
+    "sourceCell": "E1385",
+    "id": 34
+  },
+  {
+    "cell": "D18",
+    "card": "クラブ９　チナミダ　火６",
+    "name": "三重県伊賀市",
+    "prefecture": "三重県",
+    "city": "伊賀市",
+    "code": "24216",
+    "population": 88766,
+    "sourceCell": "E1180",
+    "id": 35
+  },
+  {
+    "cell": "A20",
+    "card": "スペード１０　シグラス　水２",
+    "name": "長崎県大村市",
+    "prefecture": "長崎県",
+    "city": "大村市",
+    "code": "42205",
+    "population": 95397,
+    "sourceCell": "E1775",
+    "id": 36
+  },
+  {
+    "cell": "B20",
+    "card": "ハート１０　コダマ　木５",
+    "name": "大阪府八尾市",
+    "prefecture": "大阪府",
+    "city": "八尾市",
+    "code": "27212",
+    "population": 264642,
+    "sourceCell": "E1298",
+    "id": 37
+  },
+  {
+    "cell": "C20",
+    "card": "ダイヤ１０　エリス　土４",
+    "name": "島根県津和野町",
+    "prefecture": "島根県",
+    "city": "津和野町",
+    "code": "32501",
+    "population": 6875,
+    "sourceCell": "E1485",
+    "id": 38
+  },
+  {
+    "cell": "D20",
+    "card": "クラブ１０　ニセギク　火２",
+    "name": "大分県竹田市",
+    "prefecture": "大分県",
+    "city": "竹田市",
+    "code": "44208",
+    "population": 20332,
+    "sourceCell": "E1851",
+    "id": 39
+  },
+  {
+    "cell": "A22",
+    "card": "スペードＪ　ロクセイ　金４",
+    "name": "新潟県新発田市",
+    "prefecture": "新潟県",
+    "city": "新発田市",
+    "code": "15206",
+    "population": 94927,
+    "sourceCell": "E820",
+    "id": 40
+  },
+  {
+    "cell": "B22",
+    "card": "ハートＪ　艦長　金２",
+    "name": "神奈川県相模原市",
+    "prefecture": "神奈川県",
+    "city": "相模原市",
+    "code": "14150",
+    "population": 725493,
+    "sourceCell": "E773",
+    "id": 41
+  },
+  {
+    "cell": "C22",
+    "card": "ダイヤＪ　ミナモ　水６",
+    "name": "熊本県水俣市",
+    "prefecture": "熊本県",
+    "city": "水俣市",
+    "code": "43205",
+    "population": 23557,
+    "sourceCell": "E1802",
+    "id": 42
+  },
+  {
+    "cell": "D22",
+    "card": "クラブＪ　センゴク　火５",
+    "name": "千葉県九十九里町",
+    "prefecture": "千葉県",
+    "city": "九十九里町",
+    "code": "12403",
+    "population": 14639,
+    "sourceCell": "E669",
+    "id": 43
+  },
+  {
+    "cell": "A24",
+    "card": "スペードＱ　ヒスイ　水２",
+    "name": "大阪府吹田市",
+    "prefecture": "大阪府",
+    "city": "吹田市",
+    "code": "27205",
+    "population": 385567,
+    "sourceCell": "E1291",
+    "id": 44
+  },
+  {
+    "cell": "B24",
+    "card": "ハートＱ　テンソ　土４",
+    "name": "大阪府豊中市",
+    "prefecture": "大阪府",
+    "city": "豊中市",
+    "code": "27203",
+    "population": 401558,
+    "sourceCell": "E1289",
+    "id": 45
+  },
+  {
+    "cell": "C24",
+    "card": "ダイヤＱ　カグヤ　金３",
+    "name": "京都府八幡市",
+    "prefecture": "京都府",
+    "city": "八幡市",
+    "code": "26210",
+    "population": 70433,
+    "sourceCell": "E1238",
+    "id": 46
+  },
+  {
+    "cell": "D24",
+    "card": "クラブＱ　ミツハ　土３",
+    "name": "愛媛県八幡浜市",
+    "prefecture": "愛媛県",
+    "city": "八幡浜市",
+    "code": "38204",
+    "population": 31987,
+    "sourceCell": "E1622",
+    "id": 47
+  },
+  {
+    "cell": "A26",
+    "card": "スペードＫ　アルハ　火４",
+    "name": "高知県香南市",
+    "prefecture": "高知県",
+    "city": "香南市",
+    "code": "39211",
+    "population": 32207,
+    "sourceCell": "E1649",
+    "id": 48
+  },
+  {
+    "cell": "B26",
+    "card": "ハートＫ　ドロシー　水４",
+    "name": "静岡県富士市",
+    "prefecture": "静岡県",
+    "city": "富士市",
+    "code": "22210",
+    "population": 245392,
+    "sourceCell": "E1068",
+    "id": 49
+  },
+  {
+    "cell": "C26",
+    "card": "ダイヤＫ　ヴィ―コ　木３",
+    "name": "千葉県我孫子市",
+    "prefecture": "千葉県",
+    "city": "我孫子市",
+    "code": "12222",
+    "population": 130510,
+    "sourceCell": "E646",
+    "id": 50
+  },
+  {
+    "cell": "D26",
+    "card": "クラブＫ　ミモリ　土２",
+    "name": "大阪府守口市",
+    "prefecture": "大阪府",
+    "city": "守口市",
+    "code": "27209",
+    "population": 143096,
+    "sourceCell": "E1295",
+    "id": 51
+  },
+  {
+    "cell": "A28",
+    "card": "JOKER　ヨノバル　金２",
+    "name": "東京都江東区",
+    "prefecture": "東京都",
+    "city": "江東区",
+    "code": "13108",
+    "population": 524310,
+    "sourceCell": "E690",
+    "id": 52
+  },
+  {
+    "cell": "B28",
+    "card": "JOKER　アーシエル　土４",
+    "name": "東京都渋谷区",
+    "prefecture": "東京都",
+    "city": "渋谷区",
+    "code": "13113",
+    "population": 243883,
+    "sourceCell": "E695",
+    "id": 53
+  }
+]</script>
+<script id="game-core">
+'use strict';
+const LIMIT = 300000;
+function newGame(){return {turn:0,picks:[[],[]],stopped:[false,false],result:null};}
+function totalFor(state,player,cities){return state.picks[player].reduce((sum,id)=>sum+cities[id].population,0);}
+function compareScores(state,cities){const a=totalFor(state,0,cities),b=totalFor(state,1,cities);return {winner:a===b?null:a>b?0:1,reason:a===b?'tie':'score'};}
+function takeAction(state,action,cities){
+  if(state.result)return null;
+  const next=JSON.parse(JSON.stringify(state)),player=state.turn;
+  if(state.stopped[player])return null;
+  if(action.type==='pick'){
+    if(!Number.isInteger(action.id)||!cities[action.id]||state.picks.flat().includes(action.id))return null;
+    next.picks[player].push(action.id);
+    if(totalFor(next,player,cities)>LIMIT){next.result={winner:1-player,reason:'bust',busted:player};return next;}
+  }else if(action.type==='stand'){next.stopped[player]=true;}else{return null;}
+  if(next.stopped.every(Boolean)||next.picks.flat().length===cities.length){next.result=compareScores(next,cities);return next;}
+  next.turn=next.stopped[1-player]?player:1-player;
+  return next;
+}
+</script>
+<script id="game-ui">
+const cities=JSON.parse(document.getElementById('municipality-data').textContent);
+const number=new Intl.NumberFormat('ja-JP'),fmt=n=>number.format(n),$=id=>document.getElementById(id);
+const STORAGE_KEY='municipality-blackjack-2020-v1';
+let state=newGame(),history=[];
+// Replay saved actions through the same rules so stale or malformed data cannot enter the game.
+try{const saved=JSON.parse(localStorage.getItem(STORAGE_KEY)||'[]');if(Array.isArray(saved)&&saved.length<=56){for(const action of saved){const next=takeAction(state,action,cities);if(!next)break;history.push(action);state=next;}}}catch{}
+function save(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(history));$('save-status').textContent='進行はこのブラウザーに自動保存されます';}catch{$('save-status').textContent='このブラウザーでは保存できません。画面を閉じると進行が消えます。';}}
+function suitLabel(card){const normalized=card.normalize('NFKC');if(normalized.startsWith('JOKER'))return 'JOKER';const match=normalized.match(/^(スペード|ハート|ダイヤ|クラブ)([^\s]+)/);return match?({スペード:'♠',ハート:'♥',ダイヤ:'♦',クラブ:'♣'}[match[1]]+' '+match[2]):'';}
+function render(){
+  const used=state.picks.flat(),finished=Boolean(state.result);
+  for(let p=0;p<2;p++){
+    const total=totalFor(state,p,cities),bust=total>LIMIT,active=!finished&&state.turn===p;
+    const panel=document.querySelector(`[data-player="${p}"]`);panel.classList.toggle('active',active);panel.classList.toggle('busted',bust);
+    $('badge-'+p).textContent=bust?'バースト':finished?(state.result.winner===p?'勝ち':state.result.winner===null?'引き分け':'終了'):state.stopped[p]?'ストップ':active?'あなたの番':'待機中';
+    $('total-'+p).textContent=fmt(total);$('fill-'+p).style.width=Math.min(100,total/LIMIT*100)+'%';
+    $('meter-'+p).setAttribute('aria-valuenow',Math.min(total,LIMIT));$('meter-'+p).setAttribute('aria-valuetext',fmt(total)+'人'+(bust?'・バースト':''));
+    $('remaining-'+p).textContent=bust?'上限を '+fmt(total-LIMIT)+' 人オーバー':'30万人まで あと '+fmt(LIMIT-total)+' 人';
+    const list=$('picks-'+p);list.replaceChildren();
+    if(!state.picks[p].length){const li=document.createElement('li');li.className='empty';li.textContent='まだ選んでいません';list.append(li);}
+    for(const id of state.picks[p]){const city=cities[id],li=document.createElement('li'),name=document.createElement('b'),pop=document.createElement('span');name.textContent=city.city;pop.textContent=fmt(city.population)+'人';li.title=city.name;li.append(name,pop);list.append(li);}
+  }
+  const bar=$('turn-bar');bar.classList.toggle('finished',finished);bar.dataset.turn=finished?'':String(state.turn);
+  $('turn-label').textContent=finished?'GAME RESULT':'YOUR TURN';
+  if(finished){const result=state.result;$('turn-title').textContent=result.winner===null?'引き分け！':`プレイヤー${result.winner+1}の勝ち！`;$('turn-help').textContent=result.reason==='bust'?`プレイヤー${result.busted+1}が30万人を超えてバーストしました。`:result.reason==='tie'?'2人の人口合計が同じになりました。':'30万人を超えずに、より多くの人口を集めました。';}
+  else{$('turn-title').textContent=`プレイヤー${state.turn+1}の番です`;$('turn-help').textContent=state.stopped[1-state.turn]?'相手はストップしました。続けて選ぶか、ここでストップ。':'市区町村を1つ選ぶか、ここでストップ。人口は選ぶと公開されます。';}
+  $('stand').textContent=finished?'もう一度遊ぶ':'ここでストップ';$('count').textContent=`残り ${cities.length-used.length} / ${cities.length}`;$('undo').disabled=history.length===0;
+  const grid=$('grid'),only=$('available-only').checked;grid.replaceChildren();
+  for(const city of cities){
+    const owner=state.picks.findIndex(picks=>picks.includes(city.id)),taken=owner>=0;if(only&&taken)continue;
+    const button=document.createElement('button');button.type='button';button.className='city-card'+(/[ハートダイヤ]/.test(city.card[0])?' red':'')+(taken?' taken p'+(owner+1):'');button.disabled=taken||finished;
+    button.dataset.cityId=city.id;button.setAttribute('aria-label',city.name+(taken?`、${fmt(city.population)}人、プレイヤー${owner+1}が選択済み`:'を選ぶ'));
+    const meta=document.createElement('span');meta.className='card-meta';const suit=document.createElement('span');suit.className='suit';suit.textContent=suitLabel(city.card);const pref=document.createElement('span');pref.className='pref';pref.textContent=city.prefecture;meta.append(suit,pref);
+    const name=document.createElement('span');name.className='city-name';name.textContent=city.city;
+    const population=document.createElement('span');population.className='population';population.textContent=taken?`${fmt(city.population)}人 · P${owner+1}`:'人口は選択後に公開';
+    button.append(meta,name,population);button.addEventListener('click',()=>act({type:'pick',id:city.id}));grid.append(button);
+  }
+}
+function act(action){const next=takeAction(state,action,cities);if(!next)return;const player=state.turn;history.push(action);state=next;save();render();$('announcement').textContent=(action.type==='pick'?`プレイヤー${player+1}が${cities[action.id].name}、${fmt(cities[action.id].population)}人を選択。合計${fmt(totalFor(state,player,cities))}人。`:`プレイヤー${player+1}がストップ。`)+$('turn-title').textContent;$('stand').focus({preventScroll:true});}
+function resetGame(){history=[];state=newGame();save();render();$('announcement').textContent='新しいゲーム。プレイヤー1の番です。';$('stand').focus({preventScroll:true});}
+function requestReset(){if(!history.length)return;if(state.result){resetGame();return;}$('reset-dialog').showModal();}
+$('stand').addEventListener('click',()=>state.result?resetGame():act({type:'stand'}));$('reset').addEventListener('click',requestReset);
+$('cancel-reset').addEventListener('click',()=>$('reset-dialog').close());$('confirm-reset').addEventListener('click',()=>{$('reset-dialog').close();resetGame();});
+$('available-only').addEventListener('change',render);
+$('undo').addEventListener('click',()=>{if(!history.length)return;history.pop();state=newGame();for(const action of history)state=takeAction(state,action,cities);save();render();$('announcement').textContent='1手戻しました。'+$('turn-title').textContent;});
+render();save();
+</script>
 </body>
 </html>
